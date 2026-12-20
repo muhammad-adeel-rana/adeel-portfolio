@@ -1,0 +1,389 @@
+.cover {
+  --w: min(91vw, 1460px);
+  text-align: center;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  overflow: clip;
+  padding-bottom: 2vw;
+}
+.hero {
+  width: var(--w);
+  margin: auto;
+  padding-top: clamp(40px, 6svh, 94px);
+}
+.greeting {
+  font-size: clamp(20px, 1.7vw, 30px);
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.045em;
+  margin: 0 auto clamp(24px, 2.4vw, 40px);
+}
+.greeting strong {
+  position: relative;
+  font-weight: 700;
+}
+.underline-ink {
+  position: absolute;
+  color: var(--accent);
+  width: 106%;
+  left: -3%;
+  bottom: -0.46em;
+  height: 0.65em;
+  pointer-events: none;
+}
+.hero h1 {
+  font:
+    400 calc(var(--w) / 7.81) / 1 var(--font-display),
+    Impact,
+    sans-serif;
+  letter-spacing: -0.006em;
+  text-transform: uppercase;
+  margin: 0;
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+.hero h1 .full-stop {
+  color: var(--accent);
+}
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr min(36vw, 50svh, 552px) 1fr;
+  align-items: stretch;
+  width: 89%;
+  margin: clamp(-42px, -2.35vw, -12px) auto clamp(30px, 4.5svh, 70px);
+}
+.art,
+.model {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+}
+.character {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 -2px var(--paper));
+}
+.model canvas {
+  touch-action: pan-y;
+}
+.handside {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: min(9vw, 12svh) min(5vw, 7svh);
+  position: relative;
+  z-index: 1;
+}
+.sticker,
+.swap,
+.work-link,
+.work-link span,
+.pause {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.sticker {
+  color: white;
+  background: var(--accent);
+  font-weight: 600;
+  padding: 0.5em 1.08em;
+  font-size: clamp(17px, 1.52vw, 26px);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px var(--ink);
+  rotate: -9deg;
+}
+.sticker svg {
+  width: 1.22em;
+  height: 1.22em;
+}
+.rightside .sticker {
+  rotate: 8deg;
+  background: var(--sun);
+  color: var(--ink);
+}
+.hero-arrow,
+.rays,
+.spark {
+  position: absolute;
+  pointer-events: none;
+  width: 37%;
+  top: 40%;
+  color: var(--accent);
+}
+.left-arrow {
+  right: 98%;
+  rotate: 12deg;
+}
+.right-arrow {
+  left: 99%;
+  width: 30%;
+  rotate: -8deg;
+}
+.spark {
+  width: 14%;
+  color: var(--ink);
+  left: 8%;
+  top: 20%;
+  rotate: -9deg;
+}
+.rays {
+  width: 12%;
+  left: 68%;
+  top: 12%;
+  rotate: -9deg;
+}
+.swap,
+.work-link {
+  font-size: clamp(15px, 1.15vw, 19px);
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  min-height: 46px;
+}
+.work-link span,
+.pause {
+  background: var(--ink);
+  color: white;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  transition: transform 0.2s;
+}
+.work-link:hover span {
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+.swap svg {
+  color: var(--accent);
+  transition: rotate 0.3s;
+}
+.swap:hover svg {
+  rotate: 18deg;
+}
+.pause {
+  position: absolute;
+  right: 5%;
+  bottom: 2%;
+}
+.pause:hover {
+  background: var(--accent);
+  color: white;
+}
+.ribbon {
+  padding: clamp(14px, 1.4vw, 22px) 0;
+  margin-inline: -2vw;
+  color: white;
+  background: var(--accent);
+  rotate: -1.8deg;
+  overflow: hidden;
+  font:
+    400 clamp(22px, 2.3vw, 40px)/1.2 var(--font-display),
+    sans-serif;
+  text-transform: uppercase;
+}
+.print,
+.print div,
+.print span {
+  display: flex;
+  width: max-content;
+  align-items: center;
+}
+.print {
+  will-change: transform;
+}
+.print svg {
+  width: 0.86em;
+  margin: 0 1.18em;
+  color: var(--sun);
+}
+@media (max-width: 1000px) {
+  .stage {
+    grid-template-columns: 1fr 40vw 1fr;
+    width: 100%;
+    margin-bottom: 55px;
+  }
+  .left-arrow {
+    rotate: 20deg;
+    width: 28%;
+  }
+  .right-arrow {
+    width: 24%;
+  }
+  .sticker {
+    font-size: 16px;
+  }
+}
+@media (max-width: 720px) {
+  .hero {
+    padding-top: 32px;
+  }
+  .greeting {
+    font-size: clamp(17px, 4.7vw, 22px);
+    margin-bottom: 23px;
+  }
+  .hero h1 {
+    font-size: calc(var(--w) / 4.01);
+    line-height: 1.02;
+    white-space: normal;
+    text-wrap: wrap;
+  }
+  .stage {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: -3vw auto 32px;
+    padding-bottom: 60px;
+  }
+  .art {
+    width: min(69vw, 365px);
+  }
+  .handside {
+    position: static;
+    padding: 0;
+  }
+  .tag-float {
+    position: absolute;
+    top: 20%;
+  }
+  .sticker {
+    font-size: clamp(12px, 3vw, 16px);
+    border-width: 1.5px;
+    gap: 0.32em;
+    box-shadow: 0 2.5px var(--ink);
+    padding: 0.55em 0.7em;
+  }
+  .leftside .tag-float {
+    left: -2%;
+  }
+  .leftside .sticker {
+    rotate: -11deg;
+  }
+  .rightside .tag-float {
+    right: -3%;
+    top: 29%;
+  }
+  .rightside .sticker {
+    rotate: 10deg;
+  }
+  .hero-arrow {
+    display: none;
+  }
+  .rays {
+    top: 11%;
+    left: 71%;
+  }
+  .spark {
+    left: 0;
+    top: 40%;
+    width: 12%;
+  }
+  .swap,
+  .work-link {
+    position: absolute;
+    bottom: 0;
+    font-size: clamp(13px, 3.6vw, 17px);
+    gap: 7px;
+  }
+  .work-link {
+    right: 51%;
+  }
+  .swap {
+    left: 55%;
+  }
+  .swap svg {
+    width: 20px;
+  }
+  .work-link span {
+    width: 32px;
+    height: 32px;
+  }
+  .work-link svg {
+    width: 19px;
+  }
+  .ribbon {
+    rotate: -3deg;
+  }
+  .cover {
+    padding-bottom: 4vw;
+  }
+}
+@media (max-width: 359px) {
+  .work-link {
+    right: 50%;
+  }
+  .sticker {
+    font-size: 11px;
+  }
+}
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes marker {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes press {
+  from {
+    transform: scale(0.84);
+  }
+  60% {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 75deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-arrow path {
+    stroke-dasharray: 1;
+    animation: draw-line 0.52s 0.3s ease-out backwards;
+  }
+  .underline-ink {
+    animation: marker 0.42s ease-in-out backwards;
+  }
+  .rays,
+  .spark {
+    animation: press 0.5s 0.25s ease-out backwards;
+  }
+  .sticker {
+    animation: press 0.42s ease-out backwards;
+    transition: rotate 0.25s;
+  }
+  .rightside .sticker {
+    animation-delay: 0.08s;
+  }
+  @media (hover: hover) {
+    .sticker:hover {
+      rotate: 0deg;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    h2 > svg[aria-hidden="true"]:not(.lucide) {
+      animation: turn linear both;
+      animation-timeline: view();
+    }
+  }
+}

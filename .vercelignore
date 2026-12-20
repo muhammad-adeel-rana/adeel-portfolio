@@ -1,0 +1,10 @@
+references
+public/resume
+docs
+.vercel
+.next
+node_modules
+*.tsbuildinfo
+.env*
+test-results
+playwright-report

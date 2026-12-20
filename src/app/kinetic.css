@@ -1,0 +1,423 @@
+/* All three titles share one box so the artwork stays put. */
+.hero h1 {
+  position: relative;
+  height: 1em;
+}
+.role-line {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.22em;
+}
+.role-line[data-role="1"] .word {
+  font-size: 0.88em;
+}
+.role-line:not([data-role="0"]) .word:first-of-type {
+  color: var(--accent);
+}
+.role-spark {
+  position: absolute;
+  top: 14%;
+  width: 0.98em;
+  rotate: -14deg;
+}
+.role-spark.left {
+  left: 1%;
+}
+.role-spark.right {
+  right: 1%;
+  transform: scaleX(-1);
+  rotate: 14deg;
+}
+@keyframes glint {
+  from {
+    scale: 0;
+  }
+  65% {
+    scale: 1.14;
+  }
+  to {
+    scale: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .role-line:not([data-role="0"]) .word:first-of-type .letter:hover > span {
+    color: var(--ink);
+  }
+}
+.hero .sticker[aria-pressed="true"] {
+  rotate: 0deg;
+  box-shadow:
+    0 0 0 4px var(--paper),
+    0 0 0 6px var(--ink);
+}
+.leftside .sticker:hover {
+  color: white;
+}
+.role-line.leaving {
+  pointer-events: none;
+  user-select: none;
+  visibility: hidden;
+}
+.flight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  display: none;
+}
+@keyframes depart {
+  from {
+    translate: 0 0;
+    visibility: visible;
+  }
+  to {
+    translate: 0 -106%;
+    visibility: visible;
+  }
+}
+@keyframes roll-in {
+  from {
+    transform: perspective(5em) translateY(115%) rotateX(-78deg);
+  }
+  72% {
+    transform: perspective(5em) translateY(-0.045em) rotateX(9deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes flight {
+  0%,
+  8% {
+    offset-distance: 0%;
+  }
+  86%,
+  100% {
+    offset-distance: 100%;
+  }
+}
+@keyframes trail {
+  0%,
+  8% {
+    stroke-dashoffset: 0.119;
+  }
+  86%,
+  100% {
+    stroke-dashoffset: -0.881;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .role-line.leaving,
+  .role-line.arriving {
+    overflow-y: clip;
+  }
+  .arriving .role-spark {
+    pointer-events: none;
+    animation: glint 0.43s 0.26s ease-out backwards;
+  }
+  .arriving .role-spark.right {
+    animation-delay: 0.45s;
+  }
+  .hero .leaving .word {
+    animation: depart 0.33s cubic-bezier(0.5, 0, 0.8, 0.45);
+  }
+  .leaving .letter,
+  .leaving .full-stop {
+    animation: none;
+  }
+  .hero .arriving .letter {
+    display: inline-block;
+    animation: roll-in 0.5s cubic-bezier(0.23, 0.7, 0.24, 1) backwards;
+  }
+  .arriving .full-stop {
+    animation-delay: 0.49s;
+  }
+  .hero.in-frame .flight {
+    display: block;
+  }
+  .plane {
+    animation: flight 8.4s linear infinite;
+  }
+  .flight-mask {
+    animation: trail 8.4s linear infinite;
+  }
+}
+@media (max-width: 720px) {
+  .hero h1 {
+    height: 2.04em;
+  }
+  .role-line {
+    flex-direction: column;
+    gap: 0;
+  }
+  .role-line .word {
+    height: 50%;
+    display: flex;
+    align-items: center;
+  }
+  .hero .arriving .word {
+    animation: none;
+  }
+  .role-line[data-role="2"] .word:last-child {
+    font-size: 0.88em;
+  }
+  .role-spark {
+    top: 8%;
+    width: 1.04em;
+  }
+  .role-spark.left {
+    left: 7%;
+  }
+  .role-spark.right {
+    right: 7%;
+  }
+  .hero .role-line:is(.leaving, .arriving) .word {
+    overflow: clip;
+  }
+  .hero .leaving .word {
+    animation: none;
+  }
+  .hero .leaving .word :is(.letter, .full-stop) {
+    display: inline-block;
+    animation: depart 0.33s cubic-bezier(0.5, 0, 0.8, 0.45);
+    animation-delay: 0s !important;
+  }
+  .flight {
+    height: calc(100% - 60px);
+  }
+  .plane > g {
+    transform: scale(1.4, 0.72);
+  }
+}
+
+.project-deck {
+  --inset: 116px;
+  display: grid;
+  gap: clamp(36px, 6vw, 94px);
+  padding-bottom: 30px;
+}
+.project-deck .sheet {
+  --stock: #fff0c5;
+  --tilt: -2deg;
+  --tab: 0px;
+}
+.project-deck .sheet:nth-child(2) {
+  --stock: #dce5ff;
+  --tilt: 2deg;
+  --tab: 18px;
+}
+.project-deck .sheet:nth-child(3) {
+  --stock: #ffe1d5;
+  --tab: 36px;
+}
+.sheet .project {
+  background: var(--stock);
+  border: 2px solid var(--ink);
+  border-radius: 26px;
+  padding: clamp(22px, 3.8vw, 58px);
+  box-shadow: 5px 7px var(--ink);
+  gap: 5%;
+  isolation: isolate;
+  transform-origin: 50% 0;
+  transition: color 0.2s;
+}
+.sheet .project-number {
+  display: inline-grid;
+  place-items: center;
+  width: 2.3em;
+  aspect-ratio: 1;
+  font-weight: 600;
+  margin-right: 8px;
+  color: white;
+  background: var(--ink);
+  border-radius: 50%;
+  rotate: -8deg;
+}
+.sheet .project p {
+  color: #373329;
+}
+.sheet .project:focus-visible {
+  outline-offset: 10px;
+}
+@media (max-width: 720px) {
+  .project-deck {
+    --inset: 86px;
+  }
+  .sheet .project {
+    padding: 16px;
+    gap: 20px;
+    border-radius: 20px;
+  }
+  .sheet .project h3 {
+    font-size: clamp(30px, 8.5vw, 45px);
+  }
+  .sheet .project .plate {
+    max-height: 32svh;
+    width: 100%;
+  }
+}
+@keyframes lift-card {
+  from {
+    translate: 0 36px;
+    rotate: var(--tilt);
+    scale: 0.95;
+  }
+  to {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-deck[data-stack] .sheet {
+    position: sticky;
+    top: calc(var(--inset) + var(--tab));
+  }
+  .project-deck[data-stack] .sheet .project {
+    transform: scale(calc(1 - var(--depth, 0) * 0.055))
+      rotate(calc(var(--tilt) * var(--depth, 0)));
+  }
+  .project-deck .sheet:focus-within {
+    z-index: 1;
+  }
+  .project-deck .sheet .project:focus-visible {
+    transform: none;
+  }
+  @supports (animation-timeline: view()) {
+    .sheet .project {
+      animation: lift-card linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 74%;
+    }
+    html[data-paused] .sheet .project {
+      animation: none !important;
+    }
+  }
+}
+
+.playground {
+  border-radius: 24px;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  background: radial-gradient(#ded5c3 1.25px, transparent 1.4px) center/20px
+    20px var(--card);
+  box-shadow: 4px 6px var(--ink);
+  margin-bottom: 44px;
+  overflow: clip;
+}
+.play-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px 0;
+  visibility: hidden;
+}
+.playground[data-live] .play-tools {
+  visibility: visible;
+}
+.play-hint {
+  font: 700 clamp(22px, 2.5vw, 34px)/1.05 var(--font-pen);
+  color: var(--accent);
+  rotate: -3deg;
+}
+.toss {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  padding: 8px 17px;
+  background: var(--ink);
+  color: white;
+  border-radius: 40px;
+}
+.toss:hover {
+  background: var(--accent);
+  color: white;
+}
+.toss svg {
+  transition: rotate 0.35s;
+}
+.toss:hover svg {
+  rotate: 130deg;
+}
+.arena {
+  height: clamp(292px, 26vw, 390px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 12px;
+  position: relative;
+  margin: 0 3px 4px;
+}
+.arena .chip {
+  font:
+    750 clamp(16px, 1.9vw, 29px)/1.2 var(--font-heading),
+    sans-serif;
+  letter-spacing: -0.045em;
+  min-height: 44px;
+  padding: 0.55em 1em;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--sun);
+  border-radius: 99px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px var(--ink);
+  transition: background 0.18s;
+  cursor: default;
+}
+.arena .chip:nth-child(4n + 2) {
+  background: var(--accent);
+  color: white;
+}
+.arena .chip:nth-child(4n + 3) {
+  background: #ff9c81;
+}
+.arena .chip:nth-child(4n) {
+  background: var(--soft);
+}
+.playground[data-live] .chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.playground[data-live] .chip:is(:hover, :focus-visible) {
+  color: white;
+  background: var(--ink);
+}
+.playground[data-live] .chip:active {
+  cursor: grabbing;
+}
+.arena .chip:focus-visible {
+  outline-offset: -6px;
+  outline-color: var(--sun);
+}
+@media (max-width: 720px) {
+  .arena {
+    height: 370px;
+    gap: 7px;
+  }
+  .arena .chip {
+    padding: 0.45em 0.76em;
+    font-size: clamp(14px, 3.9vw, 17px);
+  }
+  .play-tools {
+    padding: 14px 14px 0;
+  }
+  .toss {
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+}
+
+html[data-paused] .arriving .role-spark {
+  animation: none !important;
+}
