@@ -77,7 +77,7 @@ Keep all credentials server-side and out of source control. Choose one AI provid
 
 The API accepts JSON up to 16 KiB. On the linked project, the [Vercel Hobby firewall rule](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) limits each IP to ten POST requests per minute across paths starting with `/api/`. For a new project, publish that rule before setting `API_RATE_LIMIT=vercel`. Unset the flag and redeploy before removing the rule. Upstash is an alternative that limits each route separately. Without a configured shared limit, production disables external AI and email delivery. Local counters also throttle development and offline FAQ requests.
 
-GitHub data is cached for one hour. Only repositories matching listed projects among the latest 50 public updates are shown. A missing calendar or unavailable API leaves the profile link available. The calendar uses GitHub's aggregate counts.
+GitHub data is cached for one hour. The activity section matches the portfolio and listed projects against the latest 50 public repositories by push date. Project links and summaries stay visible if GitHub is unavailable. An alternate username shows its five most recently pushed repositories. The calendar uses GitHub's aggregate counts.
 
 ## Contact and résumé notifications
 

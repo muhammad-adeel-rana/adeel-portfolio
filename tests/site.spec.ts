@@ -493,3 +493,26 @@ test("contact form handles drafts, delivery errors, throttling and acceptance", 
   });
   await expect(page.locator(".contact input[name=email]")).toHaveValue("");
 });
+
+test("public repos and engineering examples link to the actual work", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const github = page.locator("#github");
+  await expect(github.locator(".git-print")).toHaveAttribute(
+    "href",
+    /^https:\/\/github.com\//,
+  );
+  await expect(github.locator(".traveler")).toHaveCSS("animation-name", "none");
+  const repoLinks = github.locator(".repo-line");
+  await expect(repoLinks.first()).toBeVisible();
+  for (const row of await repoLinks.all()) {
+    await expect(row).toHaveAttribute("href", /^https:\/\/github.com\/.+\/.+/);
+    await expect(row.locator("strong")).not.toBeEmpty();
+  }
+  const builds = page.locator("#engineering .build-item");
+  await expect(builds).toHaveCount(4);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await builds.filter({ hasText: "Explore RetinaScout" }).click();
+  await expect(page).toHaveURL(/\/projects\/retinascout$/);
+});

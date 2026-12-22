@@ -3,6 +3,7 @@
 @import "./motion.css";
 @import "./kinetic.css";
 @import "./resume.css";
+@import "./engineering.css";
 :root {
   --paper: #fff8eb;
   --ink: #141311;

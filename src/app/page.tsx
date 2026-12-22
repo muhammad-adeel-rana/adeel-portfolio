@@ -10,10 +10,6 @@ import {
   Database,
   Brain,
   Cog,
-  Layers,
-  Workflow,
-  ScanSearch,
-  Gauge,
 } from "lucide-react";
 import { Suspense } from "react";
 import {
@@ -23,7 +19,6 @@ import {
   courses,
   certifications,
   skills,
-  services,
   testimonials,
 } from "../data";
 import { base, meta } from "../site";
@@ -35,6 +30,7 @@ import { Work } from "../work";
 import Contact from "../contact";
 import { canNotifyOwner } from "../credentials";
 import { ResumeButton } from "../resume";
+import Engineering from "../engineering";
 import Activity from "../activity";
 import { Articles } from "../articles";
 export const metadata = meta(p.role, p.summary, "/");
@@ -158,19 +154,25 @@ export default function Home() {
           icons={[CodeXml, PanelsTopLeft, Server, Database, Brain, Cog]}
         />
       </section>
-      <section>
+      <section id="github">
         <small>GitHub</small>
-        <h2>Public activity</h2>
+        <h2>
+          Public activity
+          <Burst />
+        </h2>
         <Suspense
           fallback={<div className="skeleton">Loading repositories…</div>}
         >
           <Activity />
         </Suspense>
       </section>
-      <section>
+      <section id="engineering">
         <small>Engineering</small>
-        <h2>What I build</h2>
-        <Grid items={services} icons={[Layers, Workflow, ScanSearch, Gauge]} />
+        <h2>
+          What I build
+          <Burst />
+        </h2>
+        <Engineering />
       </section>
       <section>
         <small>Education</small>

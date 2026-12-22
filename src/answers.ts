@@ -21,7 +21,7 @@ export const answers: Record<string, string> = {
   linkedin: p.linkedin,
   resume: "Select Request résumé and enter your email in the form.",
   contact: p.email + " · " + p.city,
-  services: services.map((s) => s.join(" — ")).join("\n"),
+  services: services.map((s) => s.name + " — " + s.text).join("\n"),
 };
 export const commands = [
   "help",

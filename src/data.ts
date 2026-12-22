@@ -73,23 +73,35 @@ export const courses = [
 ].map((title, i) => [title, "DataCamp", i < 2 ? "Jun 2026" : "May 2026"]);
 export const certifications: string[][] = [];
 export const services = [
-  [
-    "Full-stack development",
-    "From a first React view to an authenticated API and a database behind it.",
-  ],
-  [
-    "Backend engineering",
-    "REST endpoints, approvals and audit trails for business workflows.",
-  ],
-  [
-    "AI integration",
-    "Document search, conversational interfaces and streaming responses.",
-  ],
-  [
-    "Performance reviews",
-    "Find slow server responses and rendering delays, then measure the effect of each change.",
-  ],
-];
+  {
+    name: "Full-stack web apps",
+    text: "I built a meal tracker with React and Express. WhichFood suggests what to eat next based on what you’ve logged and any allergies you’ve listed.",
+    example: "Explore WhichFood",
+    href: "/projects/whichfood",
+    art: "browser",
+  },
+  {
+    name: "Backend workflows",
+    text: "What if someone clicks Approve twice? I built safeguards into iTapIn’s payroll workflow to prevent duplicate payments.",
+    example: "See my work on iTapIn",
+    href: "/#experience",
+    art: "approval",
+  },
+  {
+    name: "Computer vision",
+    text: "For RetinaScout, I built a viewer that overlays four types of suspected lesions on retinal scans. Reviewers can inspect each prediction in context.",
+    example: "Explore RetinaScout",
+    href: "/projects/retinascout",
+    art: "scan",
+  },
+  {
+    name: "Web performance",
+    text: "I rebuilt the Qubit Labs site in Next.js. Time to first byte fell from 537 to 250 ms, and the Lighthouse performance score went from 81 to 96.",
+    example: "Visit Qubit Labs",
+    href: "https://www.qubitlab.net",
+    art: "speed",
+  },
+] as const;
 export const testimonials: {
   quote: string;
   name: string;
