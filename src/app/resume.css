@@ -1,0 +1,142 @@
+.resume-card {
+  width: min(calc(100vw - 36px), 448px);
+  max-height: calc(100dvh - 42px);
+  overscroll-behavior: contain;
+  border-radius: 24px;
+  border: 2px solid var(--ink);
+  box-shadow: 6px 7px 0 var(--ink);
+  background: var(--paper);
+}
+.resume-card::backdrop {
+  background: rgb(20 19 17 / 0.46);
+  backdrop-filter: blur(4px);
+}
+.resume-sheet {
+  position: relative;
+  padding: 28px clamp(20px, 6vw, 38px) 32px;
+  text-align: center;
+}
+.resume-sheet .resume-close {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  border-radius: 50%;
+  height: 42px;
+  width: 42px;
+}
+.resume-close:hover {
+  background: var(--sun);
+  color: var(--ink);
+}
+.letter-art {
+  width: clamp(93px, 16svh, 132px);
+  margin: auto;
+}
+.resume-card h2 {
+  margin: 16px 0 0;
+  font-size: clamp(29px, 9.6vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+}
+.resume-sheet > p {
+  margin: 10px auto 24px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.resume-sheet form {
+  padding: 0;
+  text-align: left;
+}
+.resume-sheet label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.resume-sheet input[type="email"] {
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 13px 15px;
+  margin: 6px 0 0;
+  background: var(--card);
+}
+.resume-sheet input[type="email"]:focus-visible {
+  outline-color: var(--accent);
+  outline-width: 2px;
+  outline-offset: 2px;
+}
+.resume-sheet input[aria-invalid="true"] {
+  border-color: #a62b12;
+}
+.resume-sheet .btn {
+  width: 100%;
+  box-shadow: 0 3px var(--ink);
+  border: 1.5px solid var(--ink);
+  font-weight: 600;
+  gap: 10px;
+}
+.resume-sheet form .btn {
+  margin-top: 18px;
+}
+.resume-sheet .btn:disabled {
+  cursor: wait;
+}
+.resume-sheet small {
+  display: block;
+  text-align: center;
+  font:
+    400 13px/1.4 var(--font-geist-sans),
+    sans-serif;
+  margin-top: 17px;
+}
+.resume-sheet .resume-draft,
+.resume-sheet [role="alert"] {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #96270e;
+}
+.resume-sheet .resume-draft {
+  color: var(--ink);
+}
+.resume-sheet .resume-draft a,
+.resume-sheet [role="alert"] a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.resume-sheet [role="alert"] svg {
+  display: inline;
+}
+.reply button[aria-haspopup="dialog"] {
+  padding: 6px 0;
+  text-decoration: underline;
+}
+@keyframes pop-letter {
+  from {
+    transform: translateY(20px) scale(0.9) rotate(-8deg);
+  }
+  68% {
+    transform: translateY(-2px) rotate(2deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes peek {
+  from {
+    transform: translateY(22px);
+  }
+  68% {
+    transform: translateY(-4px);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) dialog.resume-card[open] {
+    animation: pop-letter 0.34s ease-out;
+  }
+  html:not([data-paused]) .letter-paper {
+    animation: peek 0.47s 0.1s ease-out backwards;
+  }
+}

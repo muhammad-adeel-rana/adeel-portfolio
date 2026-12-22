@@ -47,41 +47,159 @@ test("project filters and blog", async ({ page, request }) => {
   await expect(page.locator("h1")).toContainText("Engineering");
   expect((await request.get("/blog/first")).status()).toBe(404);
 });
-test("the résumé stays private and all request links open an email draft", async ({
+test("every résumé button opens one private request card with focus management", async ({
   page,
   request,
 }) => {
-  const oldFile = await request.get("/resume/Rana-Muhammad-Adeel.pdf");
-  expect(oldFile.status()).toBe(404);
+  expect((await request.get("/resume/Rana-Muhammad-Adeel.pdf")).status()).toBe(
+    404,
+  );
   await page.goto("/");
-  const links = page.locator('a[href^="mailto:"][href*="subject="]');
-  await expect(links).toHaveCount(4);
-  const targets = await links.evaluateAll((nodes) =>
-    nodes.map((n) => n.getAttribute("href")),
-  );
-  expect(new Set(targets).size).toBe(1);
-  const target = targets[0]!;
-  const mail = new URL(target);
-  expect(mail.pathname).toBe("ranamuhammadadeel2@gmail.com");
-  expect(mail.searchParams.get("subject")).toBe("Résumé request");
-  expect(mail.searchParams.get("body")).toContain(
-    "send me a copy of your latest résumé",
-  );
   await expect(page.locator("a[download],a[href*='.pdf']")).toHaveCount(0);
-  await page.getByLabel("Developer terminal").click();
-  await page.getByLabel("Command").fill("resume");
-  await page.getByLabel("Command").press("Enter");
-  await expect(page.getByRole("log").getByRole("link")).toHaveAttribute(
-    "href",
-    target,
+  const card = page.getByRole("dialog", { name: "Request my résumé" });
+  const field = card.getByRole("textbox", { name: "Your email" });
+  for (const id of [".quick", "#about", "#contact"]) {
+    const trigger = page
+      .locator(id)
+      .getByRole("button", { name: "Request résumé" });
+    await trigger.click();
+    await expect(field).toBeFocused();
+    await field.fill("sample@example.org");
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  const menu = page.getByLabel("Open menu");
+  await menu.click();
+  await page
+    .locator(".mobile")
+    .getByRole("button", { name: "Request résumé" })
+    .click();
+  await expect(page.locator("dialog[open]")).toHaveCount(1);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("");
+  expect(await card.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
   );
-  await page.keyboard.press("Escape");
+  await expect(card).toHaveCSS("animation-name", "none");
+  const results = await new AxeBuilder({ page })
+    .include(".resume-card")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(results.violations.map((r) => r.id)).toEqual([]);
+  await card.getByRole("button", { name: "Close résumé request" }).click();
+  await expect(menu).toBeFocused();
+});
+
+test("terminal and assistant requests open the card without forwarding the question", async ({
+  page,
+}) => {
+  const queries: string[] = [];
+  page.on("request", (req) => {
+    if (req.url().endsWith("/api/assistant")) queries.push(req.url());
+  });
+  await page.goto("/");
+  const card = page.locator(".resume-card");
+  for (const [tool, input, prompt] of [
+    ["Developer terminal", "Command", "resume"],
+    ["Ask AI", "Question", "Can you send me your CV?"],
+  ]) {
+    await page.getByRole("button", { name: tool }).click();
+    const field = page.getByRole("textbox", { name: input });
+    await field.fill(prompt);
+    await field.press("Enter");
+    await expect(card.locator("input[type=email]")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(field).toBeFocused();
+    await page
+      .getByRole("log")
+      .getByRole("button", { name: "Request résumé" })
+      .click();
+    await expect(card).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  }
   await page.getByText("Ask AI").click();
   await page.getByRole("button", { name: "Résumé", exact: true }).click();
-  await expect(page.getByRole("log").getByRole("link")).toHaveAttribute(
-    "href",
-    target,
+  await expect(card).toBeVisible();
+  expect(queries).toEqual([]);
+});
+
+test("résumé form validates, handles rejection and waits for confirmation", async ({
+  page,
+  request,
+}) => {
+  const route = "/api/resume-request";
+  expect(
+    (await request.post(route, { data: { email: "invalid" } })).status(),
+  ).toBe(400);
+  expect(
+    (
+      await request.post(route, {
+        data: { email: "visitor@example.org", to: "someone@example.org" },
+      })
+    ).status(),
+  ).toBe(400);
+  expect(
+    (
+      await request.post(route, { data: { email: "visitor@example.org" } })
+    ).status(),
+  ).toBe(503);
+  const sent: unknown[] = [];
+  let accept!: () => void;
+  const confirmed = new Promise<void>((resolve) => {
+    accept = resolve;
+  });
+  await page.route("**/api/resume-request", async (route) => {
+    sent.push(route.request().postDataJSON());
+    if (sent.length === 1)
+      return route.fulfill({
+        status: 503,
+        json: { error: "Request unavailable" },
+      });
+    if (sent.length === 2) return route.fulfill({ status: 429, json: {} });
+    await confirmed;
+    await route.fulfill({ json: { accepted: true } });
+  });
+  await page.goto("/");
+  await page.locator(".quick .resume").click();
+  const card = page.locator(".resume-card");
+  const field = card.getByRole("textbox");
+  const submit = card.locator("button[type=submit]");
+  await field.fill("invalid");
+  await submit.click();
+  await expect(card.getByRole("alert")).toContainText("valid email");
+  expect(sent).toHaveLength(0);
+  await field.fill("visitor+test@example.org");
+  if ((await submit.textContent())?.trim() === "Open email draft") {
+    await submit.click();
+    await expect(card.getByRole("status")).toContainText("Send the draft");
+    const url = new URL((await card.getByRole("link").getAttribute("href"))!);
+    expect(url.protocol).toBe("mailto:");
+    expect(url.pathname).toBe("ranamuhammadadeel2@gmail.com");
+    expect(url.searchParams.get("body")).toContain("visitor+test@example.org");
+    expect(sent).toHaveLength(0);
+    return;
+  }
+  await submit.click();
+  await expect(card.getByRole("alert")).toContainText("couldn’t confirm");
+  const link = new URL((await card.getByRole("link").getAttribute("href"))!);
+  expect(link.protocol).toBe("mailto:");
+  expect(link.searchParams.get("body")).toContain("visitor+test@example.org");
+  await submit.click();
+  await expect(card.getByRole("alert")).toContainText("Too many requests");
+  await submit.click();
+  await expect(card.getByText("Sending…")).toBeDisabled();
+  expect(sent).toHaveLength(3);
+  expect(sent[2]).toEqual({ email: "visitor+test@example.org", website: "" });
+  accept();
+  await expect(card.getByRole("heading")).toHaveText("Request sent");
+  await expect(card.getByRole("status")).toContainText(
+    "visitor+test@example.org",
   );
+  await card.getByRole("button", { name: "Done" }).click();
+  await expect(card).toHaveCount(0);
 });
 test("contact, validation and missing credentials", async ({
   page,
@@ -343,12 +461,12 @@ test("skills can be tossed, dragged, and returned to a motion-free list", async 
   await expect(board.locator(".chip")).toHaveCount(11);
 });
 
-test("without email credentials the contact form offers an email draft", async ({
+test("contact form handles drafts, delivery errors, throttling and acceptance", async ({
   page,
 }) => {
   await page.goto("/#contact");
   const submit = page.getByRole("button", {
-    name: /Send message via email app/,
+    name: /Send message/,
   });
   await expect(submit).toBeVisible();
   await page.getByLabel("name", { exact: true }).fill("Test Visitor");
@@ -357,13 +475,31 @@ test("without email credentials the contact form offers an email draft", async (
   await page
     .locator("textarea[name=message]")
     .fill("This is an unsent test draft.");
-  const sent: string[] = [];
-  page.on("request", (request) => {
-    if (request.url().endsWith("/api/contact")) sent.push(request.url());
+  const sent: unknown[] = [];
+  await page.route("**/api/contact", async (route) => {
+    sent.push(route.request().postDataJSON());
+    if (sent.length === 1) return route.fulfill({ json: { accepted: false } });
+    if (sent.length === 2) return route.fulfill({ status: 429, json: {} });
+    await route.fulfill({ json: { accepted: true } });
   });
+  const status = page.locator(".contact [role=status]");
   await submit.click();
-  await expect(page.locator(".contact [role=status]")).toContainText(
-    "Send the draft in your email app",
-  );
-  expect(sent).toEqual([]);
+  if ((await submit.textContent())?.includes("via email app")) {
+    await expect(status).toContainText("Send the draft in your email app");
+    expect(sent).toEqual([]);
+    return;
+  }
+  await expect(status).toContainText("couldn’t confirm");
+  await submit.click();
+  await expect(status).toContainText("Too many messages");
+  await submit.click();
+  await expect(status).toContainText("Accepted for delivery");
+  expect(sent[2]).toEqual({
+    name: "Test Visitor",
+    email: "visitor@example.org",
+    subject: "Project feedback",
+    message: "This is an unsent test draft.",
+    website: "",
+  });
+  await expect(page.locator(".contact input[name=email]")).toHaveValue("");
 });

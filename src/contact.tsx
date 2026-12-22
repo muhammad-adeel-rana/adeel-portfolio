@@ -11,8 +11,10 @@ export default function Contact({
   return (
     <form
       className="contact"
+      method="post"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (state === "Sending…") return;
         const form = e.currentTarget;
         set(canDeliver ? "Sending…" : "Preparing draft…");
         try {
@@ -45,12 +47,17 @@ export default function Contact({
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(result.data),
+            signal: AbortSignal.timeout(15000),
           });
-          if (!r.ok) throw Error();
+          if (r.status === 429)
+            return set("Too many messages. Please try again in a minute.");
+          if (!r.ok || (await r.json()).accepted !== true) throw Error();
           set("Accepted for delivery. Thank you!");
           form.reset();
         } catch {
-          set("Message not sent. Please use the email link instead.");
+          set(
+            "I couldn’t confirm your message. Please use the email link instead.",
+          );
         }
       }}
     >

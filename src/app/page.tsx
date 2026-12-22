@@ -18,7 +18,6 @@ import {
 import { Suspense } from "react";
 import {
   profile as p,
-  resumeRequest,
   github,
   education,
   courses,
@@ -34,6 +33,8 @@ import Hero from "../hero";
 import SkillPlayground from "../skill-playground";
 import { Work } from "../work";
 import Contact from "../contact";
+import { canNotifyOwner } from "../credentials";
+import { ResumeButton } from "../resume";
 import Activity from "../activity";
 import { Articles } from "../articles";
 export const metadata = meta(p.role, p.summary, "/");
@@ -127,9 +128,9 @@ export default function Home() {
             <a href={p.linkedin}>
               LinkedIn <ArrowUpRight />
             </a>
-            <a href={resumeRequest}>
+            <ResumeButton>
               Request résumé <Mail />
-            </a>
+            </ResumeButton>
           </div>
         </div>
       </section>
@@ -228,22 +229,12 @@ export default function Home() {
             <a href={p.linkedin}>
               LinkedIn <ArrowUpRight />
             </a>
-            <a href={resumeRequest}>
+            <ResumeButton>
               Request résumé <Mail />
-            </a>
+            </ResumeButton>
           </div>
         </div>
-        <Contact
-          canDeliver={Boolean(
-            process.env.RESEND_API_KEY &&
-            process.env.CONTACT_EMAIL &&
-            process.env.CONTACT_FROM_EMAIL &&
-            (process.env.NODE_ENV !== "production" ||
-              (process.env.UPSTASH_REDIS_REST_URL &&
-                process.env.UPSTASH_REDIS_REST_TOKEN)),
-          )}
-          address={p.email}
-        />
+        <Contact canDeliver={canNotifyOwner()} address={p.email} />
       </section>
     </div>
   );

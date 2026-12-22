@@ -10,10 +10,6 @@ export const profile = {
     "I build web apps and AI tools. Lately, I’ve been working on payroll approvals and a search-powered chatbot.",
   availability: "",
 };
-const resumeMessage =
-  "Hi Adeel,\r\n\r\nCould you please send me a copy of your latest résumé?\r\n\r\nThank you!";
-export const resumeRequest = `mailto:${profile.email}?subject=${encodeURIComponent("Résumé request")}&body=${encodeURIComponent(resumeMessage)}`;
-
 export const github = "https://github.com/" + profile.username;
 export const skills = [
   ["Languages", "JavaScript, TypeScript, Python, C#, C++"],

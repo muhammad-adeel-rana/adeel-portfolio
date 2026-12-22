@@ -2,6 +2,7 @@
 @import "./cover.css";
 @import "./motion.css";
 @import "./kinetic.css";
+@import "./resume.css";
 :root {
   --paper: #fff8eb;
   --ink: #141311;
@@ -101,6 +102,7 @@ nav,
 .actions,
 .social,
 .social a,
+.social button,
 .dock,
 .dock button {
   display: flex;

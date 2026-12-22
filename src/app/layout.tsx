@@ -2,6 +2,8 @@ import localFont from "next/font/local";
 
 import Link from "next/link";
 import { Header, Tools } from "../controls";
+import { canNotifyOwner } from "../credentials";
+import { ResumeProvider } from "../resume";
 import { profile as p, github } from "../data";
 import "./globals.css";
 // The Latin subset keeps the headline and portrait from competing with a full font download.
@@ -45,19 +47,21 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Header />
-        <main id="main">{children}</main>
-        <footer className="wrap flex flex-wrap items-center gap-6">
-          <span>
-            © {new Date().getFullYear()} {p.name} · {p.role}
-          </span>
-          <a href={github}>GitHub</a>
-          <a href={p.linkedin}>LinkedIn</a>
-          <a href={"mailto:" + p.email}>Email</a>
-          <Link href="/projects">Projects</Link>
-          <a href="#top">Back to top ↑</a>
-        </footer>
-        <Tools />
+        <ResumeProvider canNotify={canNotifyOwner()}>
+          <Header />
+          <main id="main">{children}</main>
+          <footer className="wrap flex flex-wrap items-center gap-6">
+            <span>
+              © {new Date().getFullYear()} {p.name} · {p.role}
+            </span>
+            <a href={github}>GitHub</a>
+            <a href={p.linkedin}>LinkedIn</a>
+            <a href={"mailto:" + p.email}>Email</a>
+            <Link href="/projects">Projects</Link>
+            <a href="#top">Back to top ↑</a>
+          </footer>
+          <Tools />
+        </ResumeProvider>
       </body>
     </html>
   );

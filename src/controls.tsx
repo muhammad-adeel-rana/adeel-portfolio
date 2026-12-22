@@ -13,7 +13,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { resumeRequest } from "./data";
+import { ResumeButton } from "./resume";
 const Panel = dynamic(() => import("./panel"), {
   loading: () => <p>Opening…</p>,
 });
@@ -67,14 +67,9 @@ export function Header() {
         </Link>
         {navigation}
         <div className="quick">
-          <a
-            className="resume"
-            href={resumeRequest}
-            aria-label="Request résumé by email"
-            title="Request résumé by email"
-          >
+          <ResumeButton className="resume" label="Request résumé">
             Résumé <Mail size={16} />
-          </a>
+          </ResumeButton>
           <Link
             className="btn dark"
             href="/#contact"
@@ -96,13 +91,12 @@ export function Header() {
           <X />
         </button>
         {navigation}
-        <a
-          href={resumeRequest}
+        <ResumeButton
           className="resume"
-          onClick={() => menu.current?.close()}
+          beforeOpen={() => menu.current?.close()}
         >
           Request résumé <Mail size={16} />
-        </a>
+        </ResumeButton>
       </dialog>
     </header>
   );

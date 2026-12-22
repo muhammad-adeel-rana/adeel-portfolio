@@ -46,7 +46,7 @@ In **My toolkit**, drag any technology, tap it, or focus it and press Enter or S
 ## Content guide
 
 1. Edit profile, jobs, education, skills and services in src/data.ts. Review the introduction in src/app/page.tsx and technology names in the technologies array. For each job, choose an optional art key and caption. Extend Sketch in src/story.tsx for new drawings. Leave availability blank to hide it. Update the GitHub username in both profile and environment if changing accounts.
-2. Replace public/adeel.webp with an optimized headshot and public/adeel-illustration.webp with a square transparent illustration. Update public/share.png when branding changes. Keep the résumé private in references/. The header, mobile menu, About section, Contact section, terminal and assistant use the same prefilled email request from src/data.ts. Change profile.email to change the recipient.
+2. Replace public/adeel.webp with an optimized headshot and public/adeel-illustration.webp with a square transparent illustration. Update public/share.png when branding changes. Keep the résumé private in references/. The header, mobile menu, About and Contact buttons, terminal and assistant open the same request card in `src/resume.tsx`.
 3. Add a Project record with a unique lowercase slug. Set featured for homepage inclusion. Add image as a public path such as /projects/example.webp, repo and live only when available. The SVG artwork is illustrative. The case page uses problem, solution, architecture, tradeoff and lesson. Results are optional. Check project filters and project tests when adding entries.
 4. Add course completions and professional certifications to separate arrays. Rows contain title, issuer, date and optional credential URL. The initial DataCamp entries come from the public LinkedIn profile. Testimonials require permission, name, role, company and quote. Optional fields include image, context and url. An empty list hides this section.
 5. Copy content/blog/first.mdx to a unique lowercase hyphenated filename. Keep a single JSON object on line one. Use plain level-two Markdown headings for the contents list and fenced code blocks with a language. Set a real YYYY-MM-DD date and draft to false only after review. Rebuild to publish. Drafts have no public route. MDX executes as code, so accept only trusted local files. Never feed visitor input into the compiler.
@@ -56,9 +56,9 @@ In **My toolkit**, drag any technology, tap it, or focus it and press Enter or S
 
 Use the existing Vercel Hobby project `rana-muhammad-adeel` with the Next.js preset, Node 22 and the default build command. The application is at the root of the [GitHub repository](https://github.com/muhammad-adeel-rana/adeel-portfolio).
 
-Grant the Vercel GitHub App access to this repository and connect it in the project's Git settings. Set `main` as the production branch. Once connected, use pull requests for preview deployments and merge to `main` to publish. Keep private source material, local environment files and the résumé out of Git and Vercel.
+The Vercel project is connected to GitHub. Use pull requests for previews and merge to `main` to publish. Keep private source material, local environment files and the résumé out of Git and Vercel.
 
-Leave credentials unset for the personal site with local answers and email drafts. For hosted email delivery, add Resend and Upstash values in the appropriate build and runtime scopes. Rebuild after changes. Confirm the former résumé path returns 404, check the email recipient and subject, and verify the sitemap and canonical URLs on the public domain.
+Set the email and rate limiting variables in Vercel’s Production environment and redeploy after changes. Confirm the former résumé path returns 404, check the email recipient and subject, and verify the sitemap and canonical URLs on the public domain.
 
 | Variable | Purpose |
 | --- | --- |
@@ -68,15 +68,26 @@ Leave credentials unset for the personal site with local answers and email draft
 | AI_PROVIDER | local, openai or groq. Local FAQ is the default. |
 | OPENAI_API_KEY / OPENAI_MODEL | OpenAI SDK credential and chat model. |
 | GROQ_API_KEY / GROQ_MODEL | Groq SDK credential and chat model. |
-| UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN | Server-side Upstash Redis REST credentials for shared throttling. Required in production for external AI calls and email. |
+| API_RATE_LIMIT | Set to `vercel` on Vercel only after publishing the firewall rule below. |
+| UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN | Optional Redis credentials for shared throttling as an alternative to the Vercel rule. |
 | RESEND_API_KEY | Resend sending credential. |
-| CONTACT_EMAIL / CONTACT_FROM_EMAIL | Destination inbox and verified Resend sender. The visitor address is used only for replies. |
+| CONTACT_EMAIL / CONTACT_FROM_EMAIL | Optional destination inbox and verified sender for both forms. Visitors cannot set the recipient. |
 
 Keep all credentials server-side and out of source control. Choose one AI provider and a compatible model available to your account. Model errors and absent keys fall back to local answers. The app sends the question and up to four prior messages to the selected provider. It stores no conversation database. Review the provider's data policies before enabling it. Generated replies can be wrong.
 
-The two POST routes accept JSON up to 16 KiB and limit requests to ten a minute per route and client on Vercel using Upstash. Outside Vercel the local key is shared. Without Redis the local FAQ uses a per-process counter. If the production build lacks Redis or email credentials, the form opens a prefilled draft for the visitor to send in their email app. Development uses a process counter if no Redis is configured. Failed submissions display an email alternative. Acceptance by Resend does not guarantee inbox delivery. Verify the domain, set both addresses, then check the Resend dashboard and destination inbox with an authorized test.
+The API accepts JSON up to 16 KiB. On the linked project, the [Vercel Hobby firewall rule](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) limits each IP to ten POST requests per minute across paths starting with `/api/`. For a new project, publish that rule before setting `API_RATE_LIMIT=vercel`. Unset the flag and redeploy before removing the rule. Upstash is an alternative that limits each route separately. Without a configured shared limit, production disables external AI and email delivery. Local counters also throttle development and offline FAQ requests.
 
 GitHub data is cached for one hour. Only repositories matching listed projects among the latest 50 public updates are shown. A missing calendar or unavailable API leaves the profile link available. The calendar uses GitHub's aggregate counts.
+
+## Contact and résumé notifications
+
+Both forms send a single plain-text notification to the owner. Contact emails include the name, email, subject and message. Reply in your mail app to reach the visitor. If delivery is unconfigured, both forms offer prefilled email drafts. The visitor must send the draft themselves. The forms report success only after Resend accepts the message, which does not guarantee inbox delivery.
+
+The résumé card asks for the visitor’s email. Reply manually to share the résumé. The site never publishes the document, sends an attachment or keeps a list of requesters.
+
+1. Set `RESEND_API_KEY` in the Vercel Production environment. Use a Resend key with sending permission. Keep the firewall rule and `API_RATE_LIMIT=vercel` enabled on the linked project.
+2. The destination defaults to `profile.email`. The default sender `onboarding@resend.dev` can only reach the [Resend account email](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). If the account email differs from the destination, set `CONTACT_FROM_EMAIL` to an address on a [verified Resend domain](https://resend.com/docs/dashboard/domains/introduction). Set `CONTACT_EMAIL` to override the destination.
+3. After deployment, submit an authorized test and confirm both the Resend delivery event and the message in your inbox. Check that Reply targets the submitted address. Visitors can enter someone else’s address, so review requests before sharing any document.
 
 ## Verification
 

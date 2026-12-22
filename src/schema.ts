@@ -5,13 +5,16 @@ const line = z
   .min(2)
   .max(120)
   .regex(/^[^\r\n]+$/);
+const email = z.string().trim().pipe(z.email().max(254));
+const website = z.literal("").optional();
+export const resumeRequest = z.object({ email, website }).strict();
 export const contact = z
   .object({
     name: line,
-    email: z.email().max(254),
+    email,
     subject: line,
     message: z.string().trim().min(10).max(3000),
-    website: z.literal("").optional(),
+    website,
   })
   .strict();
 export const chat = z

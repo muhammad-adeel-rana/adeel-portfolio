@@ -95,7 +95,22 @@ test("email adapter requires provider acceptance", async (t) => {
   );
   assert.equal((await post()).status, 503);
   mock.mock.mockImplementation(async () => Response.json({ id: "example" }));
+  assert.deepEqual(await (await post()).json(), { accepted: true });
+  const custom = JSON.parse(String(mock.mock.calls[1].arguments[1]!.body));
+  assert.deepEqual(custom.to, ["recipient@example.org"]);
+  assert.equal(custom.from, "sender@example.org");
+  delete process.env.CONTACT_EMAIL;
+  delete process.env.CONTACT_FROM_EMAIL;
   assert.equal((await post()).status, 200);
+  const notification = JSON.parse(
+    String(mock.mock.calls[2].arguments[1]!.body),
+  );
+  assert.deepEqual(notification.to, ["ranamuhammadadeel2@gmail.com"]);
+  assert.equal(notification.from, "onboarding@resend.dev");
+  assert.equal(notification.reply_to, data.email);
+  assert.equal(notification.subject, "[Portfolio] Hello");
+  for (const value of Object.values(data))
+    assert.ok(notification.text.includes(value));
 });
 test("model selection is explicit", async () => {
   const { providerSettings } = await import("../src/credentials");
@@ -148,4 +163,94 @@ test("rate limit blocks repeated requests", async () => {
     Array.from({ length: 11 }, async () => (await send()).status),
   );
   assert.ok(statuses.includes(429));
+});
+
+test("résumé notifications only go to the owner with the visitor as Reply-To", async (t) => {
+  const original = process.env;
+  process.env = {
+    ...original,
+    RESEND_API_KEY: "mock",
+    CONTACT_EMAIL: "owner@example.org",
+    CONTACT_FROM_EMAIL: "Adeel <portfolio@example.org>",
+  };
+  t.after(() => {
+    process.env = original;
+  });
+  const { POST } = await import("../src/app/api/resume-request/route");
+  const post = (data: unknown) =>
+    POST(
+      new Request("http://localhost/api/resume-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }),
+    );
+  const email = "recruiter+jobs@example.com";
+  const send = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ id: "mail-id" }),
+  );
+  for (const bad of [
+    { email: "bad" },
+    { email: email + "\r\ncc: outsider@example.net" },
+    { email, website: "spam" },
+    { email, to: "outsider@example.net" },
+    { email, subject: "Other message" },
+  ]) {
+    assert.equal((await post(bad)).status, 400);
+  }
+  assert.equal(send.mock.calls.length, 0);
+  const submitted = await post({ email: " " + email + " ", website: "" });
+  assert.deepEqual(await submitted.json(), { accepted: true });
+  const [url, options] = send.mock.calls[0].arguments;
+  assert.equal(url, "https://api.resend.com/emails");
+  const data = JSON.parse(String(options!.body));
+  assert.deepEqual(data.to, ["owner@example.org"]);
+  assert.equal(data.from, process.env.CONTACT_FROM_EMAIL);
+  assert.equal(data.reply_to, email);
+  assert.match(data.subject, /résumé request/i);
+  assert.ok(data.text.includes(email));
+  assert.equal(data.attachments, undefined);
+  delete process.env.CONTACT_EMAIL;
+  delete process.env.CONTACT_FROM_EMAIL;
+  send.mock.mockImplementation(async () =>
+    Response.json({ error: "private" }, { status: 403 }),
+  );
+  const rejected = await post({ email });
+  assert.equal(rejected.status, 503);
+  assert.ok(!(await rejected.text()).includes("private"));
+  const defaults = JSON.parse(String(send.mock.calls[1].arguments[1]!.body));
+  assert.equal(defaults.from, "onboarding@resend.dev");
+  assert.deepEqual(defaults.to, ["ranamuhammadadeel2@gmail.com"]);
+  send.mock.mockImplementation(async () => Response.json({}));
+  assert.equal((await post({ email })).status, 503);
+  delete process.env.RESEND_API_KEY;
+  assert.equal((await post({ email })).status, 503);
+  assert.equal(send.mock.calls.length, 3);
+});
+
+test("both production forms require Resend and an active Vercel or Redis rate limit", async (t) => {
+  const { canNotifyOwner } = await import("../src/credentials");
+  const original = process.env;
+  t.after(() => {
+    process.env = original;
+  });
+  process.env = {
+    ...original,
+    NODE_ENV: "production",
+    VERCEL: "1",
+    API_RATE_LIMIT: "",
+    RESEND_API_KEY: "mock",
+    UPSTASH_REDIS_REST_URL: "",
+    UPSTASH_REDIS_REST_TOKEN: "",
+  };
+  assert.equal(canNotifyOwner(), false);
+  process.env.API_RATE_LIMIT = "vercel";
+  assert.equal(canNotifyOwner(), true);
+  delete process.env.VERCEL;
+  assert.equal(canNotifyOwner(), false);
+  process.env.UPSTASH_REDIS_REST_URL = "https://example.invalid";
+  process.env.UPSTASH_REDIS_REST_TOKEN = "mock";
+  assert.equal(canNotifyOwner(), true);
+  delete process.env.RESEND_API_KEY;
+  assert.equal(canNotifyOwner(), false);
 });

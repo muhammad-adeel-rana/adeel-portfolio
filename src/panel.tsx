@@ -1,8 +1,8 @@
 import { useMotionStopped } from "./motion-controls";
 import { motion } from "motion/react";
 import { useState, useRef, useEffect } from "react";
-import { command, commands, answers } from "./answers";
-import { resumeRequest } from "./data";
+import { asksForResume, command, commands, answers } from "./answers";
+import { ResumeButton, useResume } from "./resume";
 export default function Panel({
   terminal,
   close,
@@ -11,6 +11,7 @@ export default function Panel({
   close: () => void;
 }) {
   const stopped = useMotionStopped();
+  const openResume = useResume();
   const [lines, set] = useState<string[]>([]),
     [text, write] = useState(""),
     [busy, wait] = useState(false);
@@ -26,6 +27,11 @@ export default function Panel({
     const q = raw.trim();
     if (!q || busy) return;
     write("");
+    if (asksForResume(q)) {
+      set([...lines, q, answers.resume]);
+      openResume();
+      return;
+    }
     if (terminal) {
       history.current.push(q);
       index.current = history.current.length;
@@ -77,7 +83,7 @@ export default function Panel({
           <div key={i} className={i % 2 ? "reply" : "query"}>
             {i % 2 === 0 ? "› " : ""}
             {i % 2 && line === answers.resume ? (
-              <a href={resumeRequest}>Request résumé by email ↗</a>
+              <ResumeButton>Request résumé ↗</ResumeButton>
             ) : i % 2 && [answers.github, answers.linkedin].includes(line) ? (
               <a href={line} target="_blank" rel="noopener">
                 {line} ↗

@@ -1,6 +1,7 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import type { z } from "zod";
+import { usesVercelFirewall } from "./credentials";
 const env = process.env;
 const limit =
   env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
@@ -47,7 +48,13 @@ export function api<T>(
         if (limit) {
           if (!(await limit.limit(key)).success) return fail(429);
         } else {
-          if (external && env.NODE_ENV === "production") return fail(503);
+          // The Vercel rule counts submissions across instances before routing.
+          if (
+            external &&
+            env.NODE_ENV === "production" &&
+            !usesVercelFirewall()
+          )
+            return fail(503);
           const bucket = key + Math.floor(Date.now() / 60000);
           if (local.size > 5000) local.clear();
           const n = (local.get(bucket) || 0) + 1;
