@@ -38,7 +38,111 @@ export function Plate({ project: p }: { project: Project }) {
         <Image src={p.image} fill alt="" sizes="600px" />
       ) : (
         <svg viewBox="0 0 400 260">
-          {p.slug === "retinascout" ? (
+          {p.slug === "itapin" ? (
+            <g
+              stroke="var(--ink)"
+              strokeWidth="4"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            >
+              <g transform="rotate(-9 176 130)">
+                <rect
+                  x="91"
+                  y="47"
+                  width="185"
+                  height="183"
+                  rx="15"
+                  fill="var(--ink)"
+                />
+                <rect
+                  x="84"
+                  y="39"
+                  width="185"
+                  height="183"
+                  rx="15"
+                  fill="var(--card)"
+                />
+                <path
+                  d="M84 88V54q0-15 15-15h155q15 0 15 15v34Z"
+                  fill="var(--sun)"
+                />
+                {[119, 176, 233].map((x) => (
+                  <path key={x} d={`M${x} 26v32`} strokeWidth="9" />
+                ))}
+                {[0, 1, 2].map((i) => (
+                  <g key={i} transform={`translate(0 ${i * 34})`}>
+                    <path
+                      d="M107 115l7 7 13-15"
+                      stroke="var(--accent)"
+                      strokeWidth="6"
+                      fill="none"
+                    />
+                    <path d="M143 116h92" />
+                  </g>
+                ))}
+              </g>
+              <circle cx="269" cy="155" r="64" fill="var(--ink)" />
+              <circle cx="264" cy="149" r="64" fill="var(--accent)" />
+              <circle cx="264" cy="149" r="52" fill="var(--card)" />
+              <path d="M264 149l-24-14" strokeWidth="7" />
+              <path className="minute-hand" d="M264 149v-39" strokeWidth="6" />
+              <circle cx="264" cy="149" r="6" fill="var(--sun)" />
+              <path d="m312 75 16-22m-2 33 27-10" />
+            </g>
+          ) : p.slug === "qubitlab" ? (
+            <g
+              stroke="var(--ink)"
+              strokeWidth="4"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            >
+              <g transform="rotate(-5 183 130)">
+                <rect
+                  x="65"
+                  y="46"
+                  width="256"
+                  height="164"
+                  rx="14"
+                  fill="var(--ink)"
+                />
+                <rect
+                  x="58"
+                  y="38"
+                  width="256"
+                  height="164"
+                  rx="14"
+                  fill="var(--card)"
+                />
+                <path d="M58 74h256M77 56h1m13 0h1m13 0h1" />
+                <path d="M86 101h79m-79 16h53" strokeWidth="7" />
+                <path
+                  d="M86 173l28-28 26 13 53-51m-20 1 20-1-2 20"
+                  strokeWidth="8"
+                  stroke="var(--accent)"
+                  fill="none"
+                />
+              </g>
+              <path
+                d="M223 113h95q22 0 22 22v44q0 22-22 22h-51l-37 29v-29h-7q-22 0-22-22v-44q0-22 22-22Z"
+                fill="var(--sun)"
+              />
+              {[0, 1, 2].map((i) => (
+                <circle
+                  className="typing-dot"
+                  style={{ animationDelay: i * 160 + "ms" }}
+                  key={i}
+                  cx={243 + 27 * i}
+                  cy="157"
+                  r="6"
+                  fill="var(--ink)"
+                />
+              ))}
+              <path
+                d="M337 35q0 26 23 27-23 2-23 27-2-25-24-27 22-1 24-27Z"
+                fill="var(--card)"
+              />
+            </g>
+          ) : p.slug === "retinascout" ? (
             <g className="eye" fill="none" stroke="currentColor">
               <clipPath id={eyeId}>
                 <path d={lid} />

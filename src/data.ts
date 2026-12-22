@@ -84,7 +84,7 @@ export const services = [
     name: "Backend workflows",
     text: "What if someone clicks Approve twice? I built safeguards into iTapIn’s payroll workflow to prevent duplicate payments.",
     example: "See my work on iTapIn",
-    href: "/#experience",
+    href: "/projects/itapin",
     art: "approval",
   },
   {
@@ -97,8 +97,8 @@ export const services = [
   {
     name: "Web performance",
     text: "I rebuilt the Qubit Labs site in Next.js. Time to first byte fell from 537 to 250 ms, and the Lighthouse performance score went from 81 to 96.",
-    example: "Visit Qubit Labs",
-    href: "https://www.qubitlab.net",
+    example: "Explore the Qubit Labs rebuild",
+    href: "/projects/qubitlab",
     art: "speed",
   },
 ] as const;
@@ -188,6 +188,48 @@ export const projects: Project[] = [
     lesson:
       "Keeping classical filters available gives the learned methods a baseline for comparison.",
     repo: github + "/blind-image-deblurring",
+    featured: true,
+  },
+  {
+    slug: "itapin",
+    name: "iTapIn",
+    category: "Professional",
+    year: "2026",
+    stack: "Payroll · Attendance · Peer feedback",
+    status: "· Qubit Labs",
+    problem:
+      "Payroll needs a clear record of who prepared a payment and who approved it. A second click or a retry must never issue a second payment.",
+    solution:
+      "At Qubit Labs, I built a two-person payroll approval process for iTapIn and added safeguards against duplicate payments.",
+    architecture:
+      "I separated preparation from approval, added locks for closed pay periods and recorded changes in an audit trail. I also built attendance tools for breaks, holidays and Excel imports, along with employee letters and peer feedback.",
+    tradeoff:
+      "A second reviewer adds a step to every payroll run. In return, someone other than the preparer checks the payment before it goes through.",
+    lesson:
+      "A payroll workflow needs to handle the second click as carefully as the first. I designed repeat requests to return the same payment outcome.",
+    live: "https://www.itapin.com/product",
+    featured: true,
+  },
+  {
+    slug: "qubitlab",
+    name: "qubitlab.net",
+    category: "Professional",
+    year: "2026",
+    stack: "Next.js · React · TypeScript · Groq",
+    status: "· Qubit Labs",
+    solution:
+      "I rebuilt the Qubit Labs website and added a chatbot that searches company content. The site’s Lighthouse performance score rose from 81 to 96.",
+    problem:
+      "The original site took 537 ms to return its first byte. Once the page loaded, they still had to find the right information about the company’s services.",
+    architecture:
+      "I rebuilt the site with Next.js 16, React 19 and TypeScript. For the chatbot, I combined BM25 keyword search with BGE embeddings, streamed answers through Groq, and added caching and rate limits.",
+    tradeoff:
+      "Keyword search works well for exact service names. Embeddings help when a visitor describes the same idea in different words. Combining them gave me two sets of results to check, so I tested retrieval with 23 queries.",
+    lesson:
+      "I tracked both the server response and how quickly the page became visible. They measure different parts of the same wait.",
+    result:
+      "Time to first byte fell from 537 to 250 ms. Speed Index dropped from 6.9 to 1.8 seconds, and Lighthouse performance improved by 15 points.",
+    live: "https://www.qubitlab.net",
     featured: true,
   },
   {

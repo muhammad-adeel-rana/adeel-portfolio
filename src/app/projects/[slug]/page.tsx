@@ -46,7 +46,7 @@ export default async function Project(props: PageProps<"/projects/[slug]">) {
         )}
         {p.live && (
           <a className="btn blue" href={p.live}>
-            Live demo ↗
+            {p.category === "Professional" ? "Visit website" : "Live demo"} ↗
           </a>
         )}
       </div>

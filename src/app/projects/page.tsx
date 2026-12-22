@@ -2,7 +2,7 @@ import { Work } from "@/work";
 import { meta } from "@/site";
 export const metadata = meta(
   "Projects",
-  "Selected AI and web applications.",
+  "Professional work at Qubit Labs, AI projects and web applications.",
   "/projects",
 );
 export default function Projects() {

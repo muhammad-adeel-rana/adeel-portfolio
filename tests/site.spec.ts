@@ -383,7 +383,7 @@ test("featured projects stack only when there is room and motion is enabled", as
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto("/");
   const sheets = page.locator(".sheet");
-  await expect(sheets).toHaveCount(3);
+  await expect(sheets).toHaveCount(5);
   await expect(sheets.first()).toHaveCSS("position", "sticky");
   await sheets
     .nth(1)
@@ -515,4 +515,29 @@ test("public repos and engineering examples link to the actual work", async ({
   await page.setViewportSize({ width: 375, height: 812 });
   await builds.filter({ hasText: "Explore RetinaScout" }).click();
   await expect(page).toHaveURL(/\/projects\/retinascout$/);
+});
+
+test("professional projects have public websites and case studies", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const slug of ["itapin", "qubitlab"]) {
+    await expect(
+      page.locator('#projects a[href="/projects/' + slug + '"]'),
+    ).toHaveCount(1);
+  }
+  await page.goto("/projects");
+  await page.getByRole("button", { name: "Professional" }).click();
+  await expect(page.locator(".project")).toHaveCount(2);
+  for (const [slug, name, url] of [
+    ["itapin", "iTapIn", "https://www.itapin.com/product"],
+    ["qubitlab", "qubitlab.net", "https://www.qubitlab.net"],
+  ]) {
+    await page.locator('a[href="/projects/' + slug + '"]').click();
+    await expect(page.locator("h1")).toHaveText(name);
+    await expect(
+      page.getByRole("link", { name: /Visit website/i }),
+    ).toHaveAttribute("href", url);
+    await page.getByText("← All projects").click();
+  }
 });

@@ -421,3 +421,43 @@
 html[data-paused] .arriving .role-spark {
   animation: none !important;
 }
+
+.project-deck .sheet:nth-child(4) {
+  --stock: #d6efdd;
+  --tilt: 2deg;
+  --tab: 54px;
+}
+.project-deck .sheet:nth-child(5) {
+  --stock: #ede2ff;
+  --tab: 72px;
+}
+.plate.itapin {
+  background: #80d9b6;
+}
+.plate.qubitlab {
+  background: #ba9df6;
+}
+@keyframes payroll-clock {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes chat-bounce {
+  0%,
+  40%,
+  100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plate.in-frame .minute-hand {
+    transform-origin: 264px 149px;
+    animation: payroll-clock 12s linear infinite;
+  }
+  .plate.in-frame .typing-dot {
+    animation: chat-bounce 1.6s ease-in-out infinite;
+  }
+}
