@@ -19,7 +19,7 @@ export const answers: Record<string, string> = {
   education: [...education, ...courses].map((x) => x.join(" · ")).join("\n"),
   github,
   linkedin: p.linkedin,
-  resume: "You can request my résumé by email at " + p.email + ".",
+  resume: "Select Request résumé and enter your email in the form.",
   contact: p.email + " · " + p.city,
   services: services.map((s) => s.join(" — ")).join("\n"),
 };

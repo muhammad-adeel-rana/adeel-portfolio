@@ -172,21 +172,11 @@ test("résumé form validates, handles rejection and waits for confirmation", as
   await expect(card.getByRole("alert")).toContainText("valid email");
   expect(sent).toHaveLength(0);
   await field.fill("visitor+test@example.org");
-  if ((await submit.textContent())?.trim() === "Open email draft") {
-    await submit.click();
-    await expect(card.getByRole("status")).toContainText("Send the draft");
-    const url = new URL((await card.getByRole("link").getAttribute("href"))!);
-    expect(url.protocol).toBe("mailto:");
-    expect(url.pathname).toBe("ranamuhammadadeel2@gmail.com");
-    expect(url.searchParams.get("body")).toContain("visitor+test@example.org");
-    expect(sent).toHaveLength(0);
-    return;
-  }
+  await expect(submit).toHaveText("Send request");
   await submit.click();
   await expect(card.getByRole("alert")).toContainText("couldn’t confirm");
-  const link = new URL((await card.getByRole("link").getAttribute("href"))!);
-  expect(link.protocol).toBe("mailto:");
-  expect(link.searchParams.get("body")).toContain("visitor+test@example.org");
+  await expect(card.getByRole("link")).toHaveCount(0);
+  await expect(field).toHaveValue("visitor+test@example.org");
   await submit.click();
   await expect(card.getByRole("alert")).toContainText("Too many requests");
   await submit.click();

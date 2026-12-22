@@ -2,7 +2,6 @@ import localFont from "next/font/local";
 
 import Link from "next/link";
 import { Header, Tools } from "../controls";
-import { canNotifyOwner } from "../credentials";
 import { ResumeProvider } from "../resume";
 import { profile as p, github } from "../data";
 import "./globals.css";
@@ -47,7 +46,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <ResumeProvider canNotify={canNotifyOwner()}>
+        <ResumeProvider>
           <Header />
           <main id="main">{children}</main>
           <footer className="wrap flex flex-wrap items-center gap-6">

@@ -81,7 +81,7 @@ GitHub data is cached for one hour. Only repositories matching listed projects a
 
 ## Contact and résumé notifications
 
-Both forms send a single plain-text notification to the owner. Contact emails include the name, email, subject and message. Reply in your mail app to reach the visitor. If delivery is unconfigured, both forms offer prefilled email drafts. The visitor must send the draft themselves. The forms report success only after Resend accepts the message, which does not guarantee inbox delivery.
+Both forms send a single plain-text notification to the owner. Contact emails include the name, email, subject and message. Reply in your mail app to reach the visitor. The résumé card always submits to the site and keeps the address available for retry if delivery fails. Only the general contact form offers a draft when delivery is unconfigured. The forms report success only after Resend accepts the message, which does not guarantee inbox delivery.
 
 The résumé card asks for the visitor’s email. Reply manually to share the résumé. The site never publishes the document, sends an attachment or keeps a list of requesters.
 

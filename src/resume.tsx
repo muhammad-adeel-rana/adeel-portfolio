@@ -9,8 +9,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { ArrowUpRight, Check, Send, X } from "lucide-react";
-import { profile } from "./data";
+import { Check, Send, X } from "lucide-react";
 
 const ResumeContext = createContext<(() => void) | null>(null);
 
@@ -20,20 +19,12 @@ export function useResume() {
   return open;
 }
 
-export function ResumeProvider({
-  children,
-  canNotify,
-}: {
-  children: ReactNode;
-  canNotify: boolean;
-}) {
+export function ResumeProvider({ children }: { children: ReactNode }) {
   const [active, setActive] = useState(false);
   return (
     <ResumeContext.Provider value={() => setActive(true)}>
       {children}
-      {active && (
-        <ResumeDialog canNotify={canNotify} onClose={() => setActive(false)} />
-      )}
+      {active && <ResumeDialog onClose={() => setActive(false)} />}
     </ResumeContext.Provider>
   );
 }
@@ -126,16 +117,9 @@ function Envelope({ sent }: { sent: boolean }) {
   );
 }
 
-type Status =
-  "draft" | "ready" | "sending" | "sent" | "invalid" | "limited" | "failed";
+type Status = "ready" | "sending" | "sent" | "invalid" | "limited" | "failed";
 
-function ResumeDialog({
-  canNotify,
-  onClose,
-}: {
-  canNotify: boolean;
-  onClose: () => void;
-}) {
+function ResumeDialog({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const done = useRef<HTMLButtonElement>(null);
@@ -161,11 +145,6 @@ function ResumeDialog({
       field.current?.focus();
       return;
     }
-    if (!canNotify) {
-      setStatus("draft");
-      window.location.href = draft;
-      return;
-    }
     setStatus("sending");
     try {
       const response = await fetch("/api/resume-request", {
@@ -188,17 +167,6 @@ function ResumeDialog({
       setStatus("failed");
     }
   }
-  const draft =
-    "mailto:" +
-    profile.email +
-    "?subject=" +
-    encodeURIComponent("Résumé request") +
-    "&body=" +
-    encodeURIComponent(
-      "Hi Adeel,\r\n\r\nCould you please send your résumé to " +
-        email.trim() +
-        "?\r\n\r\nThank you!",
-    );
 
   return (
     <dialog
@@ -273,28 +241,13 @@ function ResumeDialog({
                   Too many requests. Please wait a minute and try again.
                 </p>
               )}
-              {status === "draft" && (
-                <p role="status" className="resume-draft">
-                  Send the draft in your email app. If it didn’t open, write to{" "}
-                  <a href={draft}>{profile.email}</a>.
-                </p>
-              )}
               {status === "failed" && (
                 <p role="alert">
-                  I couldn’t confirm your request. Try again or{" "}
-                  <a href={draft}>
-                    email me directly <ArrowUpRight size={14} />
-                  </a>
-                  .
+                  I couldn’t confirm your request. Please try again in a moment.
                 </p>
               )}
               <button className="btn blue" type="submit" disabled={sending}>
-                {!canNotify
-                  ? "Open email draft"
-                  : sending
-                    ? "Sending…"
-                    : "Send request"}{" "}
-                <Send size={18} />
+                {sending ? "Sending…" : "Send request"} <Send size={18} />
               </button>
               <small>I’ll only use your email to reply to this request.</small>
             </form>

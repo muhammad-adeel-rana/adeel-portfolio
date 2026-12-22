@@ -13,14 +13,14 @@ test("production links use the Vercel domain or the configured custom domain", (
   );
   assert.equal(siteOrigin({}), "http://localhost:3000");
 });
-test("résumé answers direct visitors to an email request", () => {
+test("résumé answers direct visitors to the form", () => {
   for (const answer of [
     command("resume"),
     faq("Where can I get a CV?"),
     faq("Can I see Adeel’s résumé?"),
   ]) {
-    assert.match(answer, /request my résumé by email/i);
-    assert.doesNotMatch(answer, /\.pdf|download/i);
+    assert.match(answer, /request résumé.*form/i);
+    assert.doesNotMatch(answer, /\.pdf|download|mailto:|@/i);
   }
 });
 test("terminal uses an allowlist", () => {

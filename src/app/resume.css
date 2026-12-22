@@ -89,22 +89,10 @@
     sans-serif;
   margin-top: 17px;
 }
-.resume-sheet .resume-draft,
 .resume-sheet [role="alert"] {
   margin: 10px 0 0;
   font-size: 14px;
   color: #96270e;
-}
-.resume-sheet .resume-draft {
-  color: var(--ink);
-}
-.resume-sheet .resume-draft a,
-.resume-sheet [role="alert"] a {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.resume-sheet [role="alert"] svg {
-  display: inline;
 }
 .reply button[aria-haspopup="dialog"] {
   padding: 6px 0;
