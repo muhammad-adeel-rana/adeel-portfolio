@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
+import knot from "../public/knot.webp";
 import { useMotionStopped } from "./motion-controls";
 import { profile, technologies } from "./data";
 import { Burst, Callouts, Underline } from "./marks";
@@ -32,7 +33,7 @@ function warmSculpture() {
     return;
   const image = new window.Image();
   image.fetchPriority = "low";
-  image.src = "/knot.webp";
+  image.src = knot.src;
   if (
     supportsScene() &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches &&
@@ -356,7 +357,7 @@ function Sculpture() {
       <div className="model" ref={root} aria-hidden="true">
         {started && <canvas ref={canvas} />}
         {!ready && (
-          <Image src="/knot.webp" alt="" fill loading="eager" unoptimized />
+          <Image src={knot.src} alt="" fill loading="eager" unoptimized />
         )}
       </div>
       {ready && !stopped && (

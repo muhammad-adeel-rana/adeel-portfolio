@@ -243,7 +243,10 @@ test("portrait and the reduced-motion sculpture can be switched by keyboard", as
   const portrait = page.getByRole("img", { name: /illustration of adeel/i });
   await expect(portrait).toBeVisible();
   await swap.press("Enter");
-  await expect(page.locator(".model img")).toHaveAttribute("src", "/knot.webp");
+  await expect(page.locator(".model img")).toHaveAttribute(
+    "src",
+    /\/knot\.[^/]+\.webp/,
+  );
   await expect(page.locator("canvas")).toHaveCount(0);
   await page.getByRole("button", { name: "Show portrait" }).press("Enter");
   await expect(portrait).toBeVisible();
