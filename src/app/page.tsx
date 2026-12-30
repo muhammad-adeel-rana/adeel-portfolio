@@ -107,8 +107,8 @@ export default function Home() {
           </p>
           <p>
             My favourite engineering questions are the ones you can ask in plain
-            language. What happens if someone clicks “Pay” twice? How can a
-            reviewer see why a model flagged a retinal scan?
+            language. Who approved this payroll run? How can a reviewer see why
+            a model flagged a retinal scan?
           </p>
           <p>
             Before working in Lahore, I studied computer science at Namal

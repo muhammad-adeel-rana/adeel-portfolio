@@ -538,6 +538,16 @@ test("professional projects have public websites and case studies", async ({
     await expect(
       page.getByRole("link", { name: /Visit website/i }),
     ).toHaveAttribute("href", url);
+    if (slug === "itapin") {
+      const article = page.getByRole("article");
+      await expect(article).toContainText("multi-tenant HR platform");
+      await expect(article).toContainText("Multi-currency payroll");
+      await expect(article).toContainText("workforce reports");
+    } else {
+      await expect(
+        page.getByRole("heading", { name: "Results" }),
+      ).toBeVisible();
+    }
     await page.getByText("← All projects").click();
   }
 });

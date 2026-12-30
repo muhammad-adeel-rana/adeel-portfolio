@@ -24,13 +24,16 @@ export default async function Project(props: PageProps<"/projects/[slug]">) {
       </small>
       <p>{p.solution}</p>
       <Plate project={p} />
-      {[
-        ["The problem", p.problem],
-        ["How it works", p.architecture],
-        ["Trade-offs", p.tradeoff],
-        ["Takeaway", p.lesson],
-        ["Results", p.result],
-      ].map(([h, t]) =>
+      {("sections" in p
+        ? p.sections
+        : [
+            ["The problem", p.problem],
+            ["How it works", p.architecture],
+            ["Trade-offs", p.tradeoff],
+            ["Takeaway", p.lesson],
+            ["Results", p.result],
+          ]
+      ).map(([h, t]) =>
         t ? (
           <div key={h}>
             <h2>{h}</h2>

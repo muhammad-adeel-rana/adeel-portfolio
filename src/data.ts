@@ -7,7 +7,7 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/rana-muhammad-adeel",
   username: "muhammad-adeel-rana",
   summary:
-    "I build web apps and AI tools. Lately, I’ve been working on payroll approvals and a search-powered chatbot.",
+    "I’m a full-stack engineer at Qubit Labs. My work includes iTapIn, a multi-tenant HR platform, and a search-powered chatbot.",
   availability: "",
 };
 export const github = "https://github.com/" + profile.username;
@@ -35,14 +35,14 @@ export const jobs: Job[] = [
   {
     company: "Qubit Labs",
     art: "payroll",
-    caption: "Two clicks, one payment.",
+    caption: "From first hire to payday.",
     url: "https://www.qubitlab.net",
     title: "Junior Software Engineer (Full Stack)",
     dates: "Jun 2026 — Present",
     work: [
+      "I built iTapIn, a multi-tenant HR platform spanning recruitment, onboarding, shift scheduling, multi-currency payroll and performance reviews.",
       "Rebuilt the company website in Next.js and TypeScript. Lighthouse performance rose from 81 to 96 and time to first byte fell from 537 to 250 ms.",
       "Combined BGE embeddings and BM25 search in a streaming Groq chatbot. I tested retrieval with 23 queries.",
-      "On iTapIn, I built payroll approvals, safeguards against duplicate payments, attendance tools and peer feedback.",
     ],
   },
   {
@@ -82,7 +82,7 @@ export const services = [
   },
   {
     name: "Backend workflows",
-    text: "What if someone clicks Approve twice? I built safeguards into iTapIn’s payroll workflow to prevent duplicate payments.",
+    text: "On iTapIn, I built approval flows for hiring, leave and remote work. For payroll, I added support for multiple currencies and an audit trail of approvals.",
     example: "See my work on iTapIn",
     href: "/projects/itapin",
     art: "approval",
@@ -117,18 +117,22 @@ export type Project = {
   category: string;
   year: string;
   stack: string;
-  problem: string;
   solution: string;
   architecture: string;
-  tradeoff: string;
-  lesson: string;
-  result?: string;
   repo?: string;
   live?: string;
   image?: string;
   featured: boolean;
   status?: string;
-};
+} & (
+  | { sections: [string, string][] }
+  | {
+      problem: string;
+      tradeoff: string;
+      lesson: string;
+      result?: string;
+    }
+);
 export const projects: Project[] = [
   {
     slug: "retinascout",
@@ -195,18 +199,34 @@ export const projects: Project[] = [
     name: "iTapIn",
     category: "Professional",
     year: "2026",
-    stack: "Payroll · Attendance · Peer feedback",
+    stack: "Multi-tenant HR · Workforce management",
     status: "· Qubit Labs",
-    problem:
-      "Payroll needs a clear record of who prepared a payment and who approved it. A second click or a retry must never issue a second payment.",
     solution:
-      "At Qubit Labs, I built a two-person payroll approval process for iTapIn and added safeguards against duplicate payments.",
+      "At Qubit Labs, I built iTapIn, a multi-tenant HR platform that helps teams manage hiring, day-to-day schedules, payroll and performance reviews.",
     architecture:
-      "I separated preparation from approval, added locks for closed pay periods and recorded changes in an audit trail. I also built attendance tools for breaks, holidays and Excel imports, along with employee letters and peer feedback.",
-    tradeoff:
-      "A second reviewer adds a step to every payroll run. In return, someone other than the preparer checks the payment before it goes through.",
-    lesson:
-      "A payroll workflow needs to handle the second click as carefully as the first. I designed repeat requests to return the same payment outcome.",
+      "I built role-based access, automated HR letters and emails, and added approval flows for leave, remote work and multi-currency payroll. I also built tools for goals, peer feedback and workforce analytics.",
+    sections: [
+      [
+        "From application to onboarding",
+        "I built the careers and recruiting tools that take a candidate from application through hiring approval and onboarding. HR teams can then manage the employee’s record, place them on the org chart and assign access based on their role.",
+      ],
+      [
+        "Employee services",
+        "Employees can access benefits, training, shared documents and company announcements in one place. I also automated the letters and emails HR teams send to employees.",
+      ],
+      [
+        "Shifts and time off",
+        "Managers can schedule shifts, track breaks and holidays, and review leave and remote-work requests. I added Excel imports so teams can bring in existing attendance records.",
+      ],
+      [
+        "Multi-currency payroll",
+        "I added support for paying employees in multiple currencies. Approval controls govern each payroll run, and an audit trail shows who approved it.",
+      ],
+      [
+        "Performance and reporting",
+        "Managers and employees can set goals, hold one-on-ones and review progress. I added peer feedback and recognition alongside those reviews, plus workforce reports and analytics for HR teams.",
+      ],
+    ],
     live: "https://www.itapin.com/product",
     featured: true,
   },
