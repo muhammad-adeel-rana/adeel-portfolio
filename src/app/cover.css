@@ -68,6 +68,10 @@
   filter: drop-shadow(0 -2px var(--paper));
 }
 .model canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
   touch-action: pan-y;
 }
 .handside {

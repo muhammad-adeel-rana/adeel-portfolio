@@ -551,3 +551,37 @@ test("professional projects have public websites and case studies", async ({
     await page.getByText("← All projects").click();
   }
 });
+
+test("sculpture keeps the preview when WebGL context creation fails", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", { value: 8 });
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (
+        this: HTMLCanvasElement,
+        type: string,
+        ...args: unknown[]
+      ) {
+        if (type === "webgl2") {
+          document.documentElement.dataset.webglFailed = "true";
+          return null;
+        }
+        return Reflect.apply(original, this, [type, ...args]);
+      },
+    });
+  });
+  await page.goto("/");
+  await expect(page.locator(".model canvas")).toHaveCount(0);
+  await page.locator(".swap").click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-webgl-failed",
+    "true",
+  );
+  await expect(page.locator(".model img")).toBeVisible();
+  await expect(page.locator(".pause")).toHaveCount(0);
+  await page.locator(".swap").click();
+  await expect(page.locator(".character")).toBeVisible();
+});

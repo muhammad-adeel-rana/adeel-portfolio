@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import { useMotionStopped } from "./motion-controls";
 import { profile, technologies } from "./data";
 import { Burst, Callouts, Underline } from "./marks";
@@ -14,7 +13,58 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-const Scene = dynamic(() => import("./scene"), { ssr: false });
+const getScene = () => import("./scene");
+
+function supportsScene() {
+  return navigator.hardwareConcurrency >= 4 && !!window.WebGL2RenderingContext;
+}
+
+function warmSculpture() {
+  const connection = (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }
+  ).connection;
+  if (
+    connection?.saveData ||
+    (connection?.effectiveType && connection.effectiveType !== "4g")
+  )
+    return;
+  const image = new window.Image();
+  image.fetchPriority = "low";
+  image.src = "/knot.webp";
+  if (
+    supportsScene() &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    !document.documentElement.hasAttribute("data-paused")
+  ) {
+    void getScene().catch(() => {}); // A failed warmup leaves the preview available.
+  }
+}
+
+function useIdleSculpture() {
+  useEffect(() => {
+    if (!window.requestIdleCallback) return;
+    let id: number;
+    function schedule() {
+      id = window.requestIdleCallback(() => {
+        const button = document.querySelector(".swap");
+        if (
+          !document.hidden &&
+          button &&
+          button.getBoundingClientRect().bottom > 0
+        )
+          warmSculpture();
+      });
+    }
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (id !== undefined) window.cancelIdleCallback(id);
+    };
+  }, []);
+}
 function useIllustratedScroll() {
   const stopped = useMotionStopped();
   useEffect(() => {
@@ -254,50 +304,62 @@ function PaperPlane() {
 function Sculpture() {
   const stopped = useMotionStopped();
   const root = useRef<HTMLDivElement>(null);
-  const [enabled, setEnabled] = useState(false);
-  const [visible, show] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const [paused, pause] = useState(false);
   const [ready, loaded] = useState(false);
+  const [visible, show] = useState(false);
+  const controller = useRef<ReturnType<
+    typeof import("./scene").mountScene
+  > | null>(null);
+  const active = visible && !paused && !stopped;
+  const started = (active || ready) && supportsScene();
   useEffect(() => {
-    const query = matchMedia("(prefers-reduced-motion: no-preference)");
-    let capable: boolean | undefined;
     let onscreen = false;
     function update() {
       show(onscreen && !document.hidden);
-      if (query.matches && capable === undefined) {
-        const gl =
-          navigator.hardwareConcurrency >= 4 &&
-          window.WebGL2RenderingContext &&
-          document.createElement("canvas").getContext("webgl2");
-        capable = !!gl;
-        if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext();
-      }
-      setEnabled(query.matches && !!capable);
     }
-    const io = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver(([entry]) => {
       onscreen = entry.isIntersecting;
       update();
     });
-    io.observe(root.current!);
-    query.addEventListener("change", update);
+    observer.observe(root.current!);
     document.addEventListener("visibilitychange", update);
     return () => {
-      io.disconnect();
-      query.removeEventListener("change", update);
+      observer.disconnect();
       document.removeEventListener("visibilitychange", update);
     };
   }, []);
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    let cancelled = false;
+    getScene()
+      .then(({ mountScene }) => {
+        if (cancelled) return;
+        controller.current = mountScene(el, loaded);
+        controller.current.play(true);
+      })
+      .catch(() => {
+        if (!cancelled) loaded(false);
+      });
+    return () => {
+      cancelled = true;
+      controller.current?.dispose();
+      controller.current = null;
+    };
+  }, [started]);
+  useEffect(() => {
+    controller.current?.play(active);
+  }, [active]);
   return (
     <>
       <div className="model" ref={root} aria-hidden="true">
-        {!(enabled && ready) && (
+        {started && <canvas ref={canvas} />}
+        {!ready && (
           <Image src="/knot.webp" alt="" fill loading="eager" unoptimized />
         )}
-        {enabled && (!stopped || ready) && (
-          <Scene active={visible && !paused && !stopped} loaded={loaded} />
-        )}
       </div>
-      {enabled && ready && !stopped && (
+      {ready && !stopped && (
         <button
           className="pause"
           aria-label={paused ? "Play animation" : "Pause animation"}
@@ -313,6 +375,7 @@ function Sculpture() {
 export default function Hero() {
   const [sculpture, toggle] = useState(false);
   useIllustratedScroll();
+  useIdleSculpture();
   const { heading, title, sticker, previous, opening } = useTitles();
   return (
     <div className="cover">
@@ -389,6 +452,8 @@ export default function Hero() {
             </div>
             <button
               className="swap"
+              onPointerEnter={sculpture ? undefined : warmSculpture}
+              onFocus={sculpture ? undefined : warmSculpture}
               aria-pressed={sculpture}
               onClick={() => {
                 toggle(!sculpture);
