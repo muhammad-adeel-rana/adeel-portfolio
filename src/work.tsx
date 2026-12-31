@@ -11,6 +11,7 @@ export function Plate({ project: p }: { project: Project }) {
       {p.image ? (
         <Image
           src={p.image}
+          unoptimized
           fill
           alt=""
           sizes="(max-width: 720px) 85vw, 600px"

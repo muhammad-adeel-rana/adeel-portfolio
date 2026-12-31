@@ -332,7 +332,10 @@ test("RetinaScout uses the supplied screenshot across project entry points", asy
     await expect(plate.locator("svg")).toHaveCount(0);
     const screenshot = plate.locator("img");
     await screenshot.scrollIntoViewIfNeeded();
-    await expect(screenshot).toHaveAttribute("src", /overlay/);
+    await expect(screenshot).toHaveAttribute(
+      "src",
+      "/projects/retinascout/overlay.webp",
+    );
     await expect
       .poll(() =>
         screenshot.evaluate((el) => (el as HTMLImageElement).naturalWidth),
@@ -604,7 +607,7 @@ test("RetinaScout shows its screening workflow and screenshot gallery", async ({
     await image.scrollIntoViewIfNeeded();
     await expect
       .poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth))
-      .toBeGreaterThan(0);
+      .toBe(1915);
   }
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
 });

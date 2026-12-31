@@ -20,8 +20,9 @@ export default function ProjectGallery({
             <Image
               src={src}
               alt={alt}
-              width={1440}
-              height={723}
+              width={1915}
+              height={962}
+              unoptimized
               sizes="(max-width: 960px) 85vw, 820px"
             />
           </a>
