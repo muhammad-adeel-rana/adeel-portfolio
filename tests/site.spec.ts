@@ -323,30 +323,23 @@ test("animation controls stop and resume the ribbon and respect system changes",
   );
 });
 
-test("project artwork reacts to the pointer and stops out of view", async ({
+test("RetinaScout uses the supplied screenshot across project entry points", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/projects");
-  const plate = page.locator(".retinascout");
-  const eye = plate.locator(".eye");
-  await expect(eye).toHaveCSS("animation-name", "blink");
-  await plate.hover({ position: { x: 65, y: 80 } });
-  await expect
-    .poll(() =>
-      plate
-        .locator(".iris")
-        .evaluate((el) => (el as SVGElement).style.translate),
-    )
-    .toMatch(/^-/);
-  await page.evaluate(() =>
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
-  );
-  await expect(eye).toHaveCSS("animation-name", "none");
-  await expect(page.locator(".whichfood .petals")).toHaveCSS(
-    "animation-name",
-    "spin",
-  );
+  for (const path of ["/", "/projects", "/projects/retinascout"]) {
+    await page.goto(path);
+    const plate = page.locator(".plate.retinascout");
+    await expect(plate.locator("svg")).toHaveCount(0);
+    const screenshot = plate.locator("img");
+    await screenshot.scrollIntoViewIfNeeded();
+    await expect(screenshot).toHaveAttribute("src", /overlay/);
+    await expect
+      .poll(() =>
+        screenshot.evaluate((el) => (el as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    await expect(screenshot).toHaveCSS("object-fit", "contain");
+  }
 });
 
 test("roles rotate in place, support pinning, and pause with the site", async ({

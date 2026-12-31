@@ -902,3 +902,11 @@ dialog {
   line-height: 1.5;
   margin-top: 12px;
 }
+
+.plate.retinascout {
+  background: white;
+  aspect-ratio: 1440 / 723;
+}
+.plate.retinascout img {
+  object-fit: contain;
+}

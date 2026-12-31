@@ -137,6 +137,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "retinascout",
+    image: "/projects/retinascout/overlay.webp",
     name: "RetinaScout",
     category: "AI",
     year: "2026",

@@ -2,40 +2,19 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import {
-  useId,
-  useState,
-  useRef,
-  useEffect,
-  type PointerEvent,
-  type ReactNode,
-} from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useMotionStopped, watchArtwork } from "./motion-controls";
 import { projects, type Project } from "./data";
-const lid = "M36 130Q200 -32 364 130Q200 292 36 130Z";
 export function Plate({ project: p }: { project: Project }) {
-  const eyeId = useId();
-  const iris = useRef<SVGGElement>(null);
-  const stopped = useMotionStopped();
-  function look(event: PointerEvent<HTMLDivElement>) {
-    if (!iris.current || stopped || event.pointerType === "touch") return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    iris.current.style.translate = x * 110 + "px " + y * 21 + "px";
-  }
   return (
-    <div
-      ref={watchArtwork}
-      className={"plate " + p.slug}
-      aria-hidden
-      onPointerMove={p.slug === "retinascout" ? look : undefined}
-      onPointerLeave={() => {
-        if (iris.current) iris.current.style.removeProperty("translate");
-      }}
-    >
+    <div ref={watchArtwork} className={"plate " + p.slug} aria-hidden>
       {p.image ? (
-        <Image src={p.image} fill alt="" sizes="600px" />
+        <Image
+          src={p.image}
+          fill
+          alt=""
+          sizes="(max-width: 720px) 85vw, 600px"
+        />
       ) : (
         <svg viewBox="0 0 400 260">
           {p.slug === "itapin" ? (
@@ -141,27 +120,6 @@ export function Plate({ project: p }: { project: Project }) {
                 d="M337 35q0 26 23 27-23 2-23 27-2-25-24-27 22-1 24-27Z"
                 fill="var(--card)"
               />
-            </g>
-          ) : p.slug === "retinascout" ? (
-            <g className="eye" fill="none" stroke="currentColor">
-              <clipPath id={eyeId}>
-                <path d={lid} />
-              </clipPath>
-              <path d={lid} strokeWidth="2" />
-              <g clipPath={`url(#${eyeId})`}>
-                <g ref={iris} className="iris">
-                  {Array.from({ length: 90 }, (_, i) => (
-                    <path
-                      key={i}
-                      transform={"rotate(" + i * 4 + " 200 130)"}
-                      d="M200 100q15 -12 0 -45"
-                      opacity={i % 3 ? 0.45 : 1}
-                    />
-                  ))}
-                  <circle cx="200" cy="130" r="28" fill="currentColor" />
-                  <circle cx="209" cy="118" r="8" fill="white" />
-                </g>
-              </g>
             </g>
           ) : p.slug === "aethertalk" ? (
             <g className="signal" stroke="currentColor" fill="none">
