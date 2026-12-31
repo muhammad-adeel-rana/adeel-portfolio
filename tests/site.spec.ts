@@ -42,7 +42,9 @@ test("project filters and blog", async ({ page, request }) => {
   await page.getByRole("button", { name: "AI", exact: true }).click();
   await expect(page.locator(".project")).toHaveCount(2);
   await page.getByText("RetinaScout").click();
-  await expect(page.getByText("How it works")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "From patient record to screening" }),
+  ).toBeVisible();
   await page.goto("/blog");
   await expect(page.locator("h1")).toContainText("Engineering");
   expect((await request.get("/blog/first")).status()).toBe(404);
@@ -587,4 +589,29 @@ test("sculpture keeps the preview when WebGL context creation fails", async ({
   await expect(page.locator(".pause")).toHaveCount(0);
   await page.locator(".swap").click();
   await expect(page.locator(".character")).toBeVisible();
+});
+
+test("RetinaScout shows its screening workflow and screenshot gallery", async ({
+  page,
+}) => {
+  await page.goto("/projects/retinascout");
+  await expect(
+    page.getByRole("heading", { name: "Four models, one viewer" }),
+  ).toBeVisible();
+  await expect(page.getByRole("article")).toContainText("512 × 512");
+  await expect(page.getByRole("article")).toContainText(
+    "single backend process",
+  );
+  const gallery = page.locator(".project-gallery");
+  await expect(gallery.locator("figure")).toHaveCount(5);
+  await expect(gallery).toContainText("demo data");
+  await expect(gallery).toContainText("placeholders");
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const image of await gallery.getByRole("img").all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
 });

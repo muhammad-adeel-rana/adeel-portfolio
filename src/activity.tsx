@@ -10,7 +10,7 @@ type Repo = {
   forks_count: number;
 };
 const summaries: Record<string, string> = {
-  retinascout: "Four lesion types overlaid on a retinal scan.",
+  retinascout: "Retinal screening, lesion overlays and patient reports.",
   aethertalk: "Encrypted group chat and peer-to-peer file transfers.",
   deblurring: "Different restoration models for motion blur and missed focus.",
   whichfood: "Meal tracking with personalized food suggestions.",

@@ -89,7 +89,7 @@ export const services = [
   },
   {
     name: "Computer vision",
-    text: "For RetinaScout, I built a viewer that overlays four types of suspected lesions on retinal scans. Reviewers can inspect each prediction in context.",
+    text: "For RetinaScout, I connected four segmentation models to a screening portal. Doctors can inspect lesion overlays, manage patient records and document their findings.",
     example: "Explore RetinaScout",
     href: "/projects/retinascout",
     art: "scan",
@@ -122,6 +122,7 @@ export type Project = {
   repo?: string;
   live?: string;
   image?: string;
+  gallery?: { src: string; alt: string; caption: string }[];
   featured: boolean;
   status?: string;
 } & (
@@ -139,19 +140,73 @@ export const projects: Project[] = [
     name: "RetinaScout",
     category: "AI",
     year: "2026",
-    stack: "Angular · FastAPI · Python",
-    problem:
-      "A disease label alone leaves a reviewer guessing which part of a retinal scan influenced the prediction.",
+    stack: "Angular 21 · FastAPI · PyTorch · MySQL",
     solution:
-      "My final-year project highlights suspected lesions directly on retinal scans so a reviewer can inspect each prediction.",
+      "My final-year project brings retinal image analysis and patient records into one ophthalmologist portal. Doctors can upload scans, inspect four types of suspected lesions and write a report for each screening.",
     architecture:
-      "An Angular interface sends the image to a FastAPI inference service. Separate pipelines segment hard and soft exudates, microaneurysms and hemorrhages. Their masks become a color overlay.",
-    tradeoff:
-      "Four pipelines allow each lesion type to be handled separately. The interface has to keep their outputs aligned with the same scan.",
-    lesson:
-      "For segmentation, showing where a prediction lands is as important as reporting overlap scores.",
-    result:
-      "Dice 0.78 · IoU 0.65. Selected among the top 250 of 800+ entries at Innovative Pakistan 2026.",
+      "Angular 21 handles patient records, image upload, visualization and reports. FastAPI runs authentication, protected file access and PyTorch inference. Four segmentation models process 512 × 512 patches, then combine their predictions into overlays. SQLAlchemy connects to MySQL, with image files stored separately.",
+    sections: [
+      [
+        "From patient record to screening",
+        "A doctor registers, verifies their email with a PIN and signs in. They create or open a patient record with recorded consent, upload a JPG or PNG fundus image, and select the left, right or unknown eye. Each screening keeps its images, analysis and report together.",
+      ],
+      [
+        "Four models, one viewer",
+        "Doctors can run one lesion model or all four. Hard exudates use a standard U-Net, soft exudates use a U-Net with an EfficientNet-B4 encoder, microaneurysms use U-Net++ with EfficientNet-B3 and scSE attention, and hemorrhages use U-Net with ResNet-34 and scSE attention. The backend stitches predictions from 512 × 512 patches into masks aligned with the original image.",
+      ],
+      [
+        "Inspecting the findings",
+        "The viewer places the original scan beside its colored overlays. Doctors can zoom, show or hide lesion types and adjust the image and mask opacity independently. The detection percentage is the share of pixels marked for a lesion. The doctor reviews those areas and enters the clinical assessment.",
+      ],
+      [
+        "Review queues and reports",
+        "The dashboard groups screenings into Awaiting analysis, Analyzing, Needs review and Reviewed. It also shows upload statistics and lesion summaries. A doctor can save a report draft, finalize it and print or save it as a PDF. Finalizing makes the report read-only and locks that screening’s analysis against changes through the application.",
+      ],
+      [
+        "Access and recovery",
+        "Backend checks restrict patient records, images, overlays and reports to the owning doctor. Protected images require the signed-in doctor’s token. Completed results persist for later visits. If mask storage fails after inference, Retry save resubmits the existing results. Progress tracking and cancellation currently run within a single backend process.",
+      ],
+      [
+        "Training and verification",
+        "The training pipelines use IDRiD and cover mask preparation, patch extraction, augmentation, training and evaluation. Application verification includes frontend and backend tests, production builds and a screening workflow using synthetic images and four local checkpoints. Checkpoints must match their inference architectures.",
+      ],
+      [
+        "Project scope",
+        "The ophthalmologist portal is the main implemented workflow. Patient and lab technician portals are planned. Further work includes checking the live MySQL and email setup, testing on physical phones, and evaluating the models with the intended screening data and clinical reviewers.",
+      ],
+    ],
+    gallery: [
+      {
+        src: "/projects/retinascout/overlay.webp",
+        alt: "RetinaScout viewer comparing an original fundus image with a green hard-exudate mask.",
+        caption:
+          "The original scan and analysis appear side by side, with separate image and mask opacity controls. Patient records shown here are demo data.",
+      },
+      {
+        src: "/projects/retinascout/lesions.webp",
+        alt: "Retinal scan with green, cyan, purple and violet lesion overlays in the ophthalmologist portal.",
+        caption:
+          "Each lesion type has its own color and visibility control. Doctors can inspect predictions in the context of the original image.",
+      },
+      {
+        src: "/projects/retinascout/dashboard.webp",
+        alt: "Ophthalmologist dashboard with upload statistics, lesion summaries and a screening review queue.",
+        caption:
+          "The dashboard brings upload statistics and a searchable review queue together. All patient entries and counts in this screenshot are demo data.",
+      },
+      {
+        src: "/projects/retinascout/home.webp",
+        alt: "RetinaScout public homepage with retinal illustration and diagnostic tool entry point.",
+        caption:
+          "The public homepage provides the entry point to the application. Marketing counts and testimonials shown in this project screenshot are placeholders.",
+      },
+      {
+        src: "/projects/retinascout/about.webp",
+        alt: "RetinaScout About page introducing the image analysis and patient management project.",
+        caption:
+          "The public About page introduces the project and its intended screening workflow.",
+      },
+    ],
     repo: github + "/RetinaScout",
     featured: true,
   },

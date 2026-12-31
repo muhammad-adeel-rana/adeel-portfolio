@@ -3,6 +3,7 @@ import { projects } from "@/data";
 import { meta } from "@/site";
 import { Plate } from "@/work";
 import Detail from "@/detail";
+import ProjectGallery from "@/project-gallery";
 export const dynamicParams = false;
 export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }));
@@ -41,6 +42,7 @@ export default async function Project(props: PageProps<"/projects/[slug]">) {
           </div>
         ) : null,
       )}
+      {p.gallery && <ProjectGallery images={p.gallery} />}
       <div className="actions">
         {p.repo && (
           <a className="btn" href={p.repo}>

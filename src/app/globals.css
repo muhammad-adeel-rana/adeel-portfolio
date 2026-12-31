@@ -880,3 +880,25 @@ dialog {
     rotate: none;
   }
 }
+
+.project-gallery figure {
+  margin: 24px 0 40px;
+}
+.project-gallery figure a {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: white;
+}
+.project-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.project-gallery figcaption {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  margin-top: 12px;
+}
