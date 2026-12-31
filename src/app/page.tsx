@@ -103,7 +103,7 @@ export default function Home() {
           </h2>
           <p className="intro">
             I’m Adeel, a software engineer at{" "}
-            <a href="#experience">Qubit Labs</a>. I build web apps and AI tools.
+            <a href="#experience">Qubit Lab</a>. I build web apps and AI tools.
           </p>
           <p>
             My favourite engineering questions are the ones you can ask in plain

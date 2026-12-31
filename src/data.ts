@@ -7,7 +7,7 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/rana-muhammad-adeel",
   username: "muhammad-adeel-rana",
   summary:
-    "I’m a full-stack engineer at Qubit Labs. My work includes iTapIn, a multi-tenant HR platform, and a search-powered chatbot.",
+    "I’m a full-stack engineer at Qubit Lab. My work includes iTapIn, a multi-tenant HR platform, and a search-powered chatbot.",
   availability: "",
 };
 export const github = "https://github.com/" + profile.username;
@@ -33,7 +33,7 @@ export type Job = {
 };
 export const jobs: Job[] = [
   {
-    company: "Qubit Labs",
+    company: "Qubit Lab",
     art: "payroll",
     caption: "From first hire to payday.",
     url: "https://www.qubitlab.net",
@@ -96,8 +96,8 @@ export const services = [
   },
   {
     name: "Web performance",
-    text: "I rebuilt the Qubit Labs site in Next.js. Time to first byte fell from 537 to 250 ms, and the Lighthouse performance score went from 81 to 96.",
-    example: "Explore the Qubit Labs rebuild",
+    text: "I rebuilt the Qubit Lab site in Next.js. Time to first byte fell from 537 to 250 ms, and the Lighthouse performance score went from 81 to 96.",
+    example: "Explore the Qubit Lab rebuild",
     href: "/projects/qubitlab",
     art: "speed",
   },
@@ -256,9 +256,9 @@ export const projects: Project[] = [
     category: "Professional",
     year: "2026",
     stack: "Multi-tenant HR · Workforce management",
-    status: "· Qubit Labs",
+    status: "· Qubit Lab",
     solution:
-      "At Qubit Labs, I built iTapIn, a multi-tenant HR platform that helps teams manage hiring, day-to-day schedules, payroll and performance reviews.",
+      "At Qubit Lab, I built iTapIn, a multi-tenant HR platform that helps teams manage hiring, day-to-day schedules, payroll and performance reviews.",
     architecture:
       "I built role-based access, automated HR letters and emails, and added approval flows for leave, remote work and multi-currency payroll. I also built tools for goals, peer feedback and workforce analytics.",
     sections: [
@@ -292,9 +292,9 @@ export const projects: Project[] = [
     category: "Professional",
     year: "2026",
     stack: "Next.js · React · TypeScript · Groq",
-    status: "· Qubit Labs",
+    status: "· Qubit Lab",
     solution:
-      "I rebuilt the Qubit Labs website and added a chatbot that searches company content. The site’s Lighthouse performance score rose from 81 to 96.",
+      "I rebuilt the Qubit Lab website and added a chatbot that searches company content. The site’s Lighthouse performance score rose from 81 to 96.",
     problem:
       "The original site took 537 ms to return its first byte. Once the page loaded, they still had to find the right information about the company’s services.",
     architecture:
